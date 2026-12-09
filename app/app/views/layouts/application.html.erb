@@ -10,7 +10,7 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
   <body data-controller="stale-tab"
-        data-stale-tab-flow-id-value="<%= @flow.id if activity_flow? %>"
+        data-stale-tab-flow-id-value="<%= @flow&.id if activity_flow? %>"
         data-stale-tab-stale-tab-path-value="<%= activities_flow_stale_tab_path %>">
     <div id="root">
       <a class="usa-skipnav" href="#main-content"><%= t("shared.skip_link") %></a>

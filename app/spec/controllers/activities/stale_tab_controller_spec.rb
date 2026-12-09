@@ -18,7 +18,11 @@ RSpec.describe Activities::StaleTabController, type: :controller do
 
   context "when the activity hub is disabled" do
     it "redirects away" do
-      
+      stub_environment_variable("ACTIVITY_HUB_ENABLED", "false") do
+        get :show
+      end
+
+      expect(response).not_to have_http_status(:ok)
     end
   end
 end
