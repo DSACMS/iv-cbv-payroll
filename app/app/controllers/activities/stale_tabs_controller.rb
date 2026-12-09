@@ -1,4 +1,4 @@
-class Activities::StaleTabController < ApplicationController
+class Activities::StaleTabsController < ApplicationController
   before_action :redirect_unless_activity_hub_enabled
 
   def show

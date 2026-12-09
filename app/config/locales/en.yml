@@ -693,7 +693,7 @@ en:
       field_error: Add hours to continue
       heading: Add your hours for %{organization}
       month_indicator: 'Month %{current} of %{total}:'
-    stale_tab:
+    stale_tabs:
       show:
         title: This tab is out of date
         body: This browser tab no longer matches your current session. Start over to continue.
