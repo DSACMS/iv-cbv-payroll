@@ -1,3 +1,6 @@
+> [!NOTE]
+> This repository has moved! Development continues at https://github.com/CMS-Enterprise/emmy-app.
+
 # Eligibility Made Easy (Emmy)
 
 ## About the Project
@@ -24,11 +27,11 @@ A list of core team members responsible for the code and documentation in this r
 
 ### Repository Structure
 
-* [/.github](/.github) GitHub-specific settings files and testing, linting, and CI/CD workflows  
-* [/app](/app) the Emmy web application built using Rails  
-* [/bin](/bin) scripts for managing infrastructure  
-* [/docs](/docs) public documentation for developers  
-* [/infra](/infra) contains infrastructure-as-code and documentation of replication steps for Emmy environment  
+* [/.github](/.github) GitHub-specific settings files and testing, linting, and CI/CD workflows
+* [/app](/app) the Emmy web application built using Rails
+* [/bin](/bin) scripts for managing infrastructure
+* [/docs](/docs) public documentation for developers
+* [/infra](/infra) contains infrastructure-as-code and documentation of replication steps for Emmy environment
 * [/load\_testing](/load_testing) load testing resources
 
 See [AGENTS.md](/AGENTS.md) for some more information on repo structure.
@@ -83,4 +86,4 @@ For more information and resources about SBOMs, visit [https\://www\.cisa.gov/sb
 
 This project is in the public domain within the United States, and copyright and related rights in the work worldwide are waived through the [CC0 1.0 Universal public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/) as indicated in [LICENSE](/LICENSE).
 
-All contributions to this project will be released under the CC0 dedication. By submitting a pull request or issue, you are agreeing to comply with this waiver of copyright interest.  
+All contributions to this project will be released under the CC0 dedication. By submitting a pull request or issue, you are agreeing to comply with this waiver of copyright interest.

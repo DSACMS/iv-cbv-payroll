@@ -1,9 +1,9 @@
 {
   "name": "iv-cbv-payroll",
   "version": "0.16.0",
-  "description": "Consent-Based Verification (CBV) is a prototype that allows benefit applicants to verify their income directly using payroll providers. It is currently being piloted for testing and validation purposes.",
-  "longDescription": "Consent-Based Verification (CBV) is a prototype that allows benefit applicants to verify their income directly using payroll providers. It is currently being piloted for testing and validation purposes.",
-  "status": "Production",
+  "description": "Emmy (Eligibility Made Easy) is a prototype that allows benefit applicants to verify their income directly using payroll providers. It is currently being piloted for testing and validation purposes.",
+  "longDescription": "Emmy (Eligibility Made Easy) is a prototype that allows benefit applicants to verify their income directly using payroll providers. It is currently being piloted for testing and validation purposes. The repository was moved to https://github.com/CMS-Enterprise/emmy-app in November 2026.",
+  "status": "Archival",
   "permissions": {
     "licenses": [
       {
@@ -15,8 +15,8 @@
     "exemptionText": ""
   },
   "organization": "Centers for Medicare & Medicaid Services",
-  "repositoryURL": "https://github.com/DSACMS/iv-cbv-payroll",
-  "repositoryHost": "github.com/DSACMS",
+  "repositoryURL": "https://github.com/CMS-Enterprise/emmy-app",
+  "repositoryHost": "github.com/CMS-Enterprise",
   "repositoryVisibility": "public",
   "homepageURL": "",
   "downloadURL": "",
@@ -57,7 +57,7 @@
     "lastModified": "2025-10-09T14:15:20Z",
     "metadataLastUpdated": "2025-12-02T10:27:00Z"
   },
-  "tags": ["Income Verification", "Medicaid", "Community Engagement", "Work Requirement", "HR 1", "One Big Beautiful Bill Act", "Medicaid Expansion", "Eligibility Determination", "Work Program", "Education", "Education Program", "Center for Medicaid and Children Services", "CMS", "Open Source"],
+  "tags": ["Income Verification", "Medicaid", "Community Engagement", "Work Requirement", "HR 1", "One Big Beautiful Bill Act", "Medicaid Expansion", "Eligibility Determination", "Work Program", "Education", "Education Program", "Center for Medicaid and Children Services", "CMS", "Open Source", "archived"],
   "contact": {
     "email": "jake.shilling@cms.hhs.gov",
     "name": "Jake Shilling"
