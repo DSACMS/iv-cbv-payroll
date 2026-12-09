@@ -11,11 +11,13 @@
         "URL": "https://github.com/DSACMS/iv-cbv-payroll/blob/main/LICENSE"
       }
     ],
-    "usageType": ["openSource"],
+    "usageType": [
+      "openSource"
+    ],
     "exemptionText": ""
   },
   "organization": "Centers for Medicare & Medicaid Services",
-  "repositoryURL": "https://github.com/CMS-Enterprise/emmy-app",
+  "repositoryURL": "https://github.com/DSACMS/iv-cbv-payroll",
   "repositoryHost": "github.com/CMS-Enterprise",
   "repositoryVisibility": "public",
   "homepageURL": "",
@@ -23,13 +25,18 @@
   "disclaimerURL": "",
   "disclaimerText": "",
   "vcs": "git",
-  "laborHours": 13334,
+  "laborHours": 17704,
   "reuseFrequency": {
-    "forks": 8,
+    "forks": 20,
     "clones": 0
   },
-  "platforms": ["web"],
-  "categories": ["data-collection", "other"],
+  "platforms": [
+    "web"
+  ],
+  "categories": [
+    "data-collection",
+    "other"
+  ],
   "softwareType": "standalone/web",
   "languages": [
     "Ruby",
@@ -47,17 +54,48 @@
     "CSS"
   ],
   "maintenance": "contract",
-  "contractNumber": ["47QTCA18D008M:75FCMC23F0124:"],
+  "contractNumber": [
+    "47QTCA18D008M:75FCMC23F0124:"
+  ],
   "SBOM": "https://github.com/DSACMS/iv-cbv-payroll/network/dependencies",
   "relatedCode": [],
   "reusedCode": [],
   "partners": [],
   "date": {
     "created": "2024-04-22T22:34:18Z",
-    "lastModified": "2025-10-09T14:15:20Z",
-    "metadataLastUpdated": "2025-12-02T10:27:00Z"
+    "lastModified": "2026-11-10T21:54:25Z",
+    "metadataLastUpdated": "2026-12-09T19:31:00.661Z"
   },
-  "tags": ["Income Verification", "Medicaid", "Community Engagement", "Work Requirement", "HR 1", "One Big Beautiful Bill Act", "Medicaid Expansion", "Eligibility Determination", "Work Program", "Education", "Education Program", "Center for Medicaid and Children Services", "CMS", "Open Source", "archived"],
+  "tags": [
+    "Income Verification",
+    "Medicaid",
+    "Community Engagement",
+    "Work Requirement",
+    "HR 1",
+    "One Big Beautiful Bill Act",
+    "Medicaid Expansion",
+    "Eligibility Determination",
+    "Work Program",
+    "Education",
+    "Education Program",
+    "Center for Medicaid and Children Services",
+    "CMS",
+    "Open Source",
+    "archived",
+    "center-for-medicaid-and-children-services",
+    "cms",
+    "community-engagement",
+    "education",
+    "education-program",
+    "eligibility-determination",
+    "hr-1",
+    "income-verification",
+    "medicaid",
+    "medicaid-expansion",
+    "open-source",
+    "work-program",
+    "work-requirement"
+  ],
   "contact": {
     "email": "jake.shilling@cms.hhs.gov",
     "name": "Jake Shilling"
@@ -69,9 +107,21 @@
   "userInput": true,
   "fismaLevel": "moderate",
   "group": "CMS/OA/DSAC",
-  "projects": ["income-verification-as-a-service"],
+  "projects": [
+    "income-verification-as-a-service"
+  ],
   "systems": [],
-  "subsetInHealthcare": ["medicaid", "SNAP", "TANF", "human-benefit-services"],
-  "userType": ["government", "applicants", "beneficiaries", "enrollees"],
+  "subsetInHealthcare": [
+    "medicaid",
+    "SNAP",
+    "TANF",
+    "human-benefit-services"
+  ],
+  "userType": [
+    "government",
+    "applicants",
+    "beneficiaries",
+    "enrollees"
+  ],
   "maturityModelTier": 3
 }
