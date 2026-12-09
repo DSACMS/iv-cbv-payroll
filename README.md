@@ -2,6 +2,9 @@
 > This repository has moved! Development continues at https://github.com/CMS-Enterprise/emmy-app.
 
 # Eligibility Made Easy (Emmy)
+> [!WARNING]
+> This project is now archived and no longer actively maintained. It has been archived to retain its contents for reference. Feel free to explore and fork the repository, but please note that updates or support will not be provided.
+
 
 ## About the Project
 
