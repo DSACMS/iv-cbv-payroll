@@ -693,6 +693,10 @@ en:
       field_error: Add hours to continue
       heading: Add your hours for %{organization}
       month_indicator: 'Month %{current} of %{total}:'
+    stale_tab:
+      show:
+        title: This tab is out of date
+        body: This browser tab no longer matches your current session. Start over to continue.
     submit:
       confirm: Share my report
       consent_label_html: 'Check this box to confirm: <ul class="margin-y-2"><li>The information provided by you is true and complete to the best of your knowledge.</li><li>You agree to inform the agency of any income not reflected in this report or any discrepancies found in the information gathered with this tool.</li><li>You understand that providing accurate and complete information is your responsibility, and any false or omitted information may have legal consequences.</li></ul> By sending this report, you authorize its use for income verification by authorized agency personnel.'

@@ -13,6 +13,7 @@ module TrackEvent
   ApplicantAccessedArgyleModalMFAScreen = "ApplicantAccessedArgyleModalMFAScreen"
   ApplicantAccessedExpiredLinkPage = "ApplicantAccessedExpiredLinkPage"
   ApplicantAccessedFlowWithoutCookie = "ApplicantAccessedFlowWithoutCookie"
+  ApplicantAccessedStaleTabPage = "ApplicantAccessedStaleTabPage"
   ApplicantAccessedIncomeSummary = "ApplicantAccessedIncomeSummary"
   ApplicantAccessedInformationPage = "ApplicantAccessedInformationPage"
   ApplicantAccessedMissingResultsPage = "ApplicantAccessedMissingResultsPage"

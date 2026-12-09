@@ -23,6 +23,7 @@ import DismissibleAlertController from "./dismissible_alert_controller.js"
 import ActivityHubController from "./activity_hub_controller.js"
 import ExpiredInvitationController from "./expired_invitation_controller.js"
 import EmploymentPayrollNavigationController from "./employment_payroll_navigation_controller.js"
+import StaleTabController from "./stale_tab_controller.js"
 
 application.register("cbv-employer-search", CbvEmployerSearch)
 application.register("polling", PollingController)
@@ -47,6 +48,7 @@ application.register("dismissible-alert", DismissibleAlertController)
 application.register("activity-hub", ActivityHubController)
 application.register("expired-invitation", ExpiredInvitationController)
 application.register("employment-payroll-navigation", EmploymentPayrollNavigationController)
+application.register("stale-tab", StaleTabController)
 
 Turbo.StreamActions.redirect = function () {
   Turbo.visit(this.target)
