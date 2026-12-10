@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 const STORAGE_KEY = "emmyActiveFlowId"
+const CHANNEL_NAME = "emmy-stale-tab"
 
 export default class extends Controller {
   static values = { flowId: String, staleTabPath: String }
@@ -9,19 +10,21 @@ export default class extends Controller {
     if (!this.flowIdValue) return
 
     this.checkAndSync()
-    window.addEventListener("storage", this.handleStorage)
+    this.channel = new BroadcastChannel(CHANNEL_NAME)
+    this.channel.addEventListener("message", this.handleBroadcast)
     document.addEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
   }
 
   disconnect() {
-    window.removeEventListener("storage", this.handleStorage)
+    this.channel?.close()
     document.removeEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
   }
 
-  // Fires in *other* tabs whenever any tab writes to localStorage. Lets a
+  // Fires in *other* tabs the instant any tab announces a new active flow. Lets a
   // tab detect it's gone stale immediately, without waiting for it to submit or reload
-  handleStorage = (event) => {
-    if (event.key === STORAGE_KEY) this.checkAndSync()
+  handleBroadcast = (event) => {
+    console.log(event.data, this.flowIdValue)
+    if (event.data !== this.flowIdValue) Turbo.visit(this.staleTabPathValue)
   }
 
   checkAndSync() {
@@ -32,10 +35,8 @@ export default class extends Controller {
       return
     }
 
-    // Only write once this tab is confirmed not stale, otherwise a stale
-    // tab's own subsequent page loads would overwrite the active flow ID
-    // back to the wrong (old) value before the redirect above can run.
     localStorage.setItem(STORAGE_KEY, this.flowIdValue)
+    this.channel?.postMessage(this.flowIdValue)
   }
 
   // Defense in depth for a submission that races the redirect above (or
