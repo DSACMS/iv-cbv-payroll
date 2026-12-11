@@ -4,15 +4,20 @@ const STORAGE_KEY = "emmyActiveFlowId"
 const CHANNEL_NAME = "emmy-stale-tab"
 
 export default class extends Controller {
-  static values = { flowId: String, staleTabPath: String }
+  static values = { flowId: String, staleTabPath: String, forceSync: Boolean }
 
   connect() {
     if (!this.flowIdValue) return
 
-    this.checkAndSync()
     this.channel = new BroadcastChannel(CHANNEL_NAME)
     this.channel.addEventListener("message", this.handleBroadcast)
     document.addEventListener("turbo:submit-start", this.attachExpectedFlowHeader)
+
+    if (this.forceSyncValue) {
+      this.syncActive()
+    } else {
+      this.checkAndSync()
+    }
   }
 
   disconnect() {
@@ -23,7 +28,6 @@ export default class extends Controller {
   // Fires in *other* tabs the instant any tab announces a new active flow. Lets a
   // tab detect it's gone stale immediately, without waiting for it to submit or reload
   handleBroadcast = (event) => {
-    console.log(event.data, this.flowIdValue)
     if (event.data !== this.flowIdValue) Turbo.visit(this.staleTabPathValue)
   }
 
@@ -35,6 +39,10 @@ export default class extends Controller {
       return
     }
 
+    this.syncActive()
+  }
+
+  syncActive() {
     localStorage.setItem(STORAGE_KEY, this.flowIdValue)
     this.channel?.postMessage(this.flowIdValue)
   }

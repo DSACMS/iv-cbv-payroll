@@ -44,6 +44,7 @@ class Activities::BaseController < FlowController
     expected_flow_id = request.headers["X-Expected-Flow-Id"]
     return if expected_flow_id.blank?
     return if expected_flow_id.to_i == @flow.id
+    return if @flow.respond_to?(:replaced_flow_id) && expected_flow_id.to_i == @flow.replaced_flow_id
 
     redirect_to activities_flow_stale_tab_path
   end

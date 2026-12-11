@@ -36,6 +36,7 @@ class Activities::OverridesController < Activities::BaseController
         session.delete(:launcher_timeout)
       end
       flash.clear
+      flash[:confirmed_override_flow_id] = replacement.id
       activate_invited_flow(@invitation)
     else
       # A competing confirmation for another invitation may already have set the browser's cookie.

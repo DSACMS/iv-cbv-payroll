@@ -1,57 +1,54 @@
 import { describe, beforeEach, afterEach, it, expect, vi } from "vitest"
 import StaleTabController from "@js/controllers/stale_tab_controller"
 
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
+
 describe("StaleTabController", () => {
   beforeEach(() => {
     localStorage.clear()
-    window.Turbo = { visit: vi.fn() }
-
-    document.body.innerHTML = `
-      <body data-controller="stale-tab"
-            data-stale-tab-flow-id-value="123"
-            data-stale-tab-stale-tab-path-value="/activities/stale_tab">
-      </body>
-    `
-
+    vi.stubGlobal("Turbo", { visit: vi.fn() })
     window.Stimulus.register("stale-tab", StaleTabController)
   })
 
   afterEach(() => {
     localStorage.clear()
+    document.body.removeAttribute("data-controller")
+    document.body.removeAttribute("data-stale-tab-flow-id-value")
+    document.body.removeAttribute("data-stale-tab-stale-tab-path-value")
   })
 
-  it("marks itself as the active flow when no other flow has claimed it", () => {
+  // Setting attributes directly on the real <body> (rather than assigning
+  // innerHTML containing a nested <body> tag, which jsdom silently drops)
+  // mirrors how application.html.erb actually renders this controller.
+  async function renderBody(flowId) {
+    document.body.setAttribute("data-controller", "stale-tab")
+    document.body.setAttribute("data-stale-tab-flow-id-value", flowId)
+    document.body.setAttribute("data-stale-tab-stale-tab-path-value", "/activities/stale_tab")
+    await tick()
+  }
+
+  it("marks itself as the active flow on load", async () => {
+    await renderBody("123")
+
     expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
-    expect(window.Turbo.visit).not.toHaveBeenCalled()
+    expect(Turbo.visit).not.toHaveBeenCalled()
   })
 
-  it("redirects when a different flow is already active", () => {
-    localStorage.clear()
+  it("does not redirect itself just because an older flow id was already in localStorage", async () => {
     localStorage.setItem("emmyActiveFlowId", "456")
+    await renderBody("123")
 
-    document.body.innerHTML = `
-      <body data-controller="stale-tab"
-            data-stale-tab-flow-id-value="123"
-            data-stale-tab-stale-tab-path-value="/activities/stale_tab">
-      </body>
-    `
-
-    expect(window.Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab")
+    expect(Turbo.visit).not.toHaveBeenCalled()
+    expect(localStorage.getItem("emmyActiveFlowId")).toBe("123")
   })
 
-  it("redirects immediately when another tab overrides the session via the storage event", () => {
-    const event = new Event("storage")
-    event.key = "emmyActiveFlowId"
-    window.dispatchEvent(event)
+  it("redirects immediately when another tab broadcasts a different active flow id", async () => {
+    await renderBody("123")
 
-    // No change yet, still matches
-    expect(window.Turbo.visit).not.toHaveBeenCalled()
+    const otherTabChannel = new BroadcastChannel("emmy-stale-tab")
+    otherTabChannel.postMessage("456")
 
-    localStorage.setItem("emmyActiveFlowId", "999")
-    const overrideEvent = new Event("storage")
-    overrideEvent.key = "emmyActiveFlowId"
-    window.dispatchEvent(overrideEvent)
-
-    expect(window.Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab")
+    await vi.waitFor(() => expect(Turbo.visit).toHaveBeenCalledWith("/activities/stale_tab"))
+    otherTabChannel.close()
   })
 })
