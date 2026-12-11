@@ -32,7 +32,7 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
 
     it "uses CE branding without an existing flow session" do
       expect(document).to have_selector(".cbv-header__pilot-name", text: I18n.t("shared.pilot_name_hr1_full"))
-      expect(document).to have_no_link(I18n.t("shared.header.help"))
+      expect(document).to have_link(I18n.t("shared.header.help"))
     end
   end
 
@@ -45,7 +45,7 @@ RSpec.describe Activities::ExpiredInvitationsController, type: :controller do
 
     it "keeps CE branding and navigation instead of using the Income session" do
       expect(document).to have_selector(".cbv-header__pilot-name", text: I18n.t("shared.pilot_name_hr1_full"))
-      expect(document).to have_no_link(I18n.t("shared.header.help"))
+      expect(document).to have_link(I18n.t("shared.header.help"), href: "#ce-help-modal")
       expect(document).to have_selector("button.usa-menu-btn")
       expect(document).to have_no_selector("#session-timeout-modal", visible: :all)
     end

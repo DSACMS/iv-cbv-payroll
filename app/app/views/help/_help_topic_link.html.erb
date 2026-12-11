@@ -1,5 +1,7 @@
-<%= link_to help_topic_path(topic: topic, locale: I18n.locale),
+<% topic_path = local_assigns.fetch(:topic_path) { help_topic_path(topic: topic, locale: I18n.locale) }
+   turbo_frame_id = local_assigns.fetch(:turbo_frame_id, "help_modal_content") %>
+<%= link_to topic_path,
     class: "usa-button help-modal__button",
-    data: { turbo_frame: "help_modal_content", turbo_prefetch: false } do %>
+    data: { turbo_frame: turbo_frame_id, turbo_prefetch: false } do %>
   <%= text %>
 <% end %>

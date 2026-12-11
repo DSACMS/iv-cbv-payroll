@@ -1,0 +1,18 @@
+<%= turbo_frame_tag "ce_help_modal_content" do %>
+  <h2 id="ce-help-modal-heading">
+    <%= t("activities.help.show.#{@help_topic}.title") %>
+  </h2>
+
+  <%= render partial: "help/help_topic_content", locals: {
+    topic: @help_topic,
+    i18n_scope: "activities.help.show",
+    description_id: "ce-help-modal-description"
+  } %>
+
+  <div class="margin-top-3">
+    <%= link_to t("activities.help.show.go_back"),
+      activities_flow_help_path,
+      class: "usa-link",
+      data: { turbo_frame: "ce_help_modal_content" } %>
+  </div>
+<% end %>

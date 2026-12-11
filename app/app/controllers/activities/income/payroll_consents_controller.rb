@@ -4,7 +4,7 @@ class Activities::Income::PayrollConsentsController < Activities::BaseController
   end
 
   def create
-    return head :unprocessable_entity unless params[:consent] == "1"
+    return head :unprocessable_content unless params[:consent] == "1"
 
     @flow.with_lock do
       @flow.update!(payroll_consented_at: Time.current) unless @flow.payroll_consented_at?

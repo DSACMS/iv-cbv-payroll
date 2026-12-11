@@ -794,7 +794,7 @@ RSpec.describe LauncherController, type: :controller do
       it "rejects the request with the single-option error" do
         post :create, params: launch_params, format: :json
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(JSON.parse(response.body)).to eq("error" => I18n.t("launcher.advanced.invalid_ce_flow_variant"))
       end
     end
@@ -804,7 +804,7 @@ RSpec.describe LauncherController, type: :controller do
 
       it "rejects the request before creating an invitation" do
         expect { post :create, params: launch_params, format: :json }.not_to change(ActivityFlowInvitation, :count)
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(JSON.parse(response.body)).to eq("error" => I18n.t("launcher.advanced.invalid_ce_flow_variant"))
       end
     end
@@ -819,7 +819,7 @@ RSpec.describe LauncherController, type: :controller do
       it "rejects the request before creating an activity invitation" do
         expect { post :create, params: launch_params, format: :json }.not_to change(ActivityFlowInvitation, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(JSON.parse(response.body)).to eq("error" => I18n.t("launcher.advanced.invalid_ce_flow_variant"))
       end
     end
@@ -830,7 +830,7 @@ RSpec.describe LauncherController, type: :controller do
       it "rejects the request before creating an activity invitation" do
         expect { post :create, params: launch_params, format: :json }.not_to change(ActivityFlowInvitation, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(JSON.parse(response.body)).to eq("error" => I18n.t("launcher.advanced.invalid_ce_flow_variant"))
       end
     end
@@ -844,14 +844,14 @@ RSpec.describe LauncherController, type: :controller do
 
     it "rejects JSON requests before creating an invitation" do
       expect { post :create, params: launch_params, format: :json }.not_to change(ActivityFlowInvitation, :count)
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(JSON.parse(response.body)).to eq("error" => I18n.t("launcher.advanced.invalid_ce_flow_variant"))
     end
 
     it "rejects nested launcher parameters" do
       post :create, params: { launcher: launch_params }, format: :json
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
     end
 
     it "redirects HTML requests with an explanation" do

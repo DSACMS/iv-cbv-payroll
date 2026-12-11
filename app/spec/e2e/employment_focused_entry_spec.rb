@@ -10,6 +10,39 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     I18n.t("activities.reporting_for.text_html", name: "#{applicant.first_name} #{applicant.last_name}")
   }
 
+  context "with common questions" do
+    let(:questions_key) { "activities.entries.employment_focused.common_questions" }
+    let(:what_is_emmy) { I18n.t("#{questions_key}.what_is_emmy.title") }
+    let(:do_i_need_to_use_emmy) { I18n.t("#{questions_key}.do_i_need_to_use_emmy.title") }
+    let(:what_is_emmy_body) { I18n.t("#{questions_key}.what_is_emmy.body") }
+    let(:do_i_need_to_use_emmy_body) do
+      I18n.t("#{questions_key}.do_i_need_to_use_emmy.body", agency_name: I18n.t("shared.agency_full_name.sandbox"))
+    end
+
+    before do
+      visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 1, reporting_window_start: "2026-09-01")
+    end
+
+    it "lets applicants open and close each answer independently" do
+      verify_page(page, title: I18n.t("activities.entries.show.employment_focused.header"))
+
+      expect(page).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      expect(page).to have_no_text(what_is_emmy_body)
+      expect(page).to have_no_text(do_i_need_to_use_emmy_body)
+
+      click_button what_is_emmy
+      expect(page).to have_text(what_is_emmy_body)
+      click_button do_i_need_to_use_emmy
+      expect(page).to have_text(do_i_need_to_use_emmy_body)
+      expect(page).to have_text(what_is_emmy_body)
+      take_percy_snapshot("Employment reporting - common questions expanded")
+
+      click_button what_is_emmy
+      expect(page).to have_no_text(what_is_emmy_body)
+      expect(page).to have_text(do_i_need_to_use_emmy_body)
+    end
+  end
+
   it "routes employment-focused in-kind work through manual income and hours entry while preserving the in-kind compensation type" do
     visit activities_flow_start_path(token: invitation.auth_token, reporting_window_months: 3)
 
@@ -45,7 +78,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     fill_in "employment_activity_month_hours", with: "10"
     click_button I18n.t("activities.employment.hours_input.continue")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example Employer"), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Example Employer"), skip_axe_rules: %w[heading-order])
     expect(activity.employment_activity_months.sole).to have_attributes(gross_income: 125, hours: 10)
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
@@ -129,7 +162,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
 
       verify_page(
         page,
-        title: I18n.t("activities.document_uploads.new.title", name: employer_name),
+        title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: employer_name),
         skip_axe_rules: %w[heading-order]
       )
       click_button I18n.t("activities.document_uploads.new.continue")

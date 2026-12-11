@@ -30,6 +30,8 @@ RSpec.describe "bin/check-pdf-accessibility" do # rubocop:disable RSpec/Describe
   end
 
   before do
+    allow($stdout).to receive(:puts)
+    allow($stderr).to receive(:write)
     stub_const("ARGV", [ "/synthetic/report.pdf" ])
     allow(Open3).to receive(:capture3).and_return([ report, "", command_status ])
   end

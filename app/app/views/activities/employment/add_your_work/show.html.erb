@@ -1,4 +1,5 @@
 <% heading = @flow.employment_focused? ? t(".employment_focused.header") : t(".header") %>
+<% show_common_questions = @flow.employment_focused? && @flow.tokenized? %>
 <% content_for :title, heading %>
 
 <% unless @flow.employment_focused? %>
@@ -36,9 +37,46 @@
     <%= f.radio_button(:add_work_method, "enter_unpaid_manually", { label: tag.span(unpaid_label, class: "text-bold"), hint: unpaid_hint }) %>
   </fieldset>
 
-  <%= f.submit t("continue") %>
+  <%= f.submit t("continue"), class: ("margin-bottom-0" if show_common_questions) %>
 <% end %>
 
-<div class="maxw-mobile-lg">
-  <%= render SeasonalJobAccordionComponent.new(flow: @flow, heading_level: 2) %>
-</div>
+<% if show_common_questions %>
+  <% agency_name = agency_translation("shared.agency_full_name") %>
+  <% tracking_page = "employment_add_your_work" %>
+
+  <%= render CommonQuestionsComponent.new(heading_id: "employment-add-your-work-questions-heading") do %>
+    <%= render AccordionComponent.new(
+          id: "employment-add-your-work-unpaid-work",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "unpaid_work",
+          data_page: tracking_page
+        ) do |accordion| %>
+      <% accordion.with_title { t(".employment_focused.common_questions.unpaid_work.title") } %>
+      <% accordion.with_accordion_item { t(".employment_focused.common_questions.unpaid_work.body", agency_name: agency_name) } %>
+    <% end %>
+
+    <%= render SeasonalJobAccordionComponent.new(flow: @flow, tracking_page: tracking_page) do %>
+      <p><%= t(".employment_focused.common_questions.seasonal_job.body", agency_name: agency_name) %></p>
+    <% end %>
+
+    <%= render AccordionComponent.new(
+          id: "employment-add-your-work-payroll-account",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "connect_payroll_account",
+          data_page: tracking_page
+        ) do |accordion| %>
+      <% accordion.with_title { t(".employment_focused.common_questions.connect_payroll_account.title") } %>
+      <% accordion.with_body do %>
+        <p><%= t(".employment_focused.common_questions.connect_payroll_account.intro") %></p>
+        <ol class="usa-list">
+          <li><%= t(".employment_focused.common_questions.connect_payroll_account.access") %></li>
+          <li><%= t(".employment_focused.common_questions.connect_payroll_account.login") %></li>
+        </ol>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <div class="maxw-mobile-lg">
+    <%= render SeasonalJobAccordionComponent.new(flow: @flow, heading_level: 2) %>
+  </div>
+<% end %>

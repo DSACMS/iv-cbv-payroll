@@ -1,5 +1,3 @@
-require "ostruct"
-
 FactoryBot.define do
   factory :pinwheel_report, class: 'Aggregators::AggregatorReports::PinwheelReport' do
     initialize_with do
@@ -51,7 +49,7 @@ FactoryBot.define do
           "regular" => 40
         },
         deductions: [
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "tax",
             amount: 111.11,
           )
@@ -70,11 +68,11 @@ FactoryBot.define do
           "overtime" => 10
         },
         deductions: [
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "tax",
             amount: 111.11,
           ),
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "Empty deduction",
             amount: 0.00,
           )
@@ -253,7 +251,7 @@ FactoryBot.define do
           "regular" => 20
         },
         deductions: [
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "tax",
             amount: 100.00,
           )
@@ -271,11 +269,11 @@ FactoryBot.define do
           "regular" => 20
         },
         deductions: [
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "tax",
             amount: 100.00,
           ),
-          OpenStruct.new(
+          Aggregators::ResponseObjects::Deduction.new(
             category: "Empty deduction",
             amount: 0.00,
           )

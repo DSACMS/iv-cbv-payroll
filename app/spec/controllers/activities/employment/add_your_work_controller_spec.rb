@@ -121,6 +121,19 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
       expect(rendered).to have_link(I18n.t("activities.activity_header_component.modal.exit_link"), href: activities_flow_root_path, visible: :all)
     end
 
+    context "with a tokenized community engagement flow" do
+      let(:invitation) { create(:activity_flow_invitation) }
+      let(:activity_flow) { create(:activity_flow, activity_flow_invitation: invitation, reporting_window_months: 3) }
+
+      it "shows the standalone seasonal job accordion" do
+        get :show
+
+        rendered = Capybara.string(response.body)
+        expect(rendered).to have_button(I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.title"))
+        expect(rendered).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      end
+    end
+
     context "with an employment-focused flow" do
       let(:activity_flow) { create(:activity_flow, employment_focused: true) }
 
@@ -163,6 +176,53 @@ RSpec.describe Activities::Employment::AddYourWorkController, type: :controller 
         get :show
 
         expect(Capybara.string(response.body)).to have_no_selector("[data-controller='activity-flow-header']")
+      end
+
+      it "omits common questions for a generic link" do
+        get :show
+
+        rendered = Capybara.string(response.body)
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.employment.add_your_work.show.employment_focused.header"))
+        expect(rendered).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      end
+    end
+
+    context "with a tokenized employment-focused flow" do
+      let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
+      let(:activity_flow) do
+        create(:activity_flow, activity_flow_invitation: invitation, employment_focused: true, reporting_window_months: reporting_window_months)
+      end
+      let(:reporting_window_months) { 3 }
+      let(:rendered) { Capybara.string(response.body) }
+      let(:questions_key) { "activities.employment.add_your_work.show.employment_focused.common_questions" }
+      let(:seasonal_job_title) { I18n.t("activities.employment.add_your_work.show.seasonal_job_accordion.title") }
+      let(:agency_name) { I18n.t("shared.agency_full_name.sandbox") }
+
+      before { get :show }
+
+      it "wires all three collapsed questions to help-text tracking" do
+        tracking_button = 'button[aria-expanded="false"][data-controller="common-questions"][data-action="click->common-questions#view"][data-page="employment_add_your_work"]'
+
+        expect(rendered).to have_selector("h2", text: I18n.t("activities.common_questions.heading"))
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='unpaid_work']", text: I18n.t("#{questions_key}.unpaid_work.title"))
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='seasonal_job']", text: seasonal_job_title)
+        expect(rendered).to have_selector("#{tracking_button}[data-section-identifier='connect_payroll_account']", text: I18n.t("#{questions_key}.connect_payroll_account.title"))
+      end
+
+      it "renders the agency-specific answers and payroll intro" do
+        expect(rendered).to have_text(I18n.t("#{questions_key}.unpaid_work.body", agency_name: agency_name))
+        expect(rendered).to have_text(I18n.t("#{questions_key}.seasonal_job.body", agency_name: agency_name))
+        expect(rendered).to have_text(I18n.t("#{questions_key}.connect_payroll_account.intro"))
+      end
+
+      context "with a twelve-month reporting period" do
+        let(:reporting_window_months) { 12 }
+
+        it "shows the unpaid work and payroll questions without seasonal guidance" do
+          expect(rendered).to have_button(I18n.t("#{questions_key}.unpaid_work.title"))
+          expect(rendered).to have_button(I18n.t("#{questions_key}.connect_payroll_account.title"))
+          expect(rendered).to have_no_button(seasonal_job_title)
+        end
       end
     end
 

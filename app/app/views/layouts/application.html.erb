@@ -64,11 +64,14 @@
         } %>
       <% end %>
     </div>
-    <%= render partial: "help/help_modal" %>
-    <%= render partial: "help/help_modal", locals: {
-      modal_id: "ce-help-modal",
-      help_template: "activities/help/index",
-      help_url: nil
-    } %>
+    <% if activity_flow? %>
+      <%= render partial: "help/help_modal", locals: {
+        modal_id: "ce-help-modal",
+        help_template: "activities/help/index",
+        help_url: activities_flow_help_path
+      } %>
+    <% else %>
+      <%= render partial: "help/help_modal" %>
+    <% end %>
   </body>
 </html>

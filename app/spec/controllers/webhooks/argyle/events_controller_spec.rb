@@ -60,7 +60,7 @@ RSpec.describe Webhooks::Argyle::EventsController, type: :controller do
           :payroll_account,
           :argyle,
           flow: cbv_flow,
-          aggregator_account_id: webhook_request.argyle_account_id,
+          aggregator_account_id: webhook_request.payload.dig("data", "resource", "accounts_connected", 0),
         )
       end
 

@@ -24,7 +24,7 @@ RSpec.describe Activities::Income::PayrollConsentsController do
 
   it "rejects a request without consent" do
     post :create, format: :json
-    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response).to have_http_status(:unprocessable_content)
     expect(flow.reload.payroll_consented_at).to be_nil
   end
 

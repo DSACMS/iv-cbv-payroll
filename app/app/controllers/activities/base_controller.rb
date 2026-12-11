@@ -48,6 +48,23 @@ class Activities::BaseController < FlowController
     redirect_to activities_flow_stale_tab_path
   end
 
+  def active_session_report(scope = ActivityFlow.incomplete)
+    return unless session[:flow_type].to_s == "activity" && session[:flow_id].present?
+
+    flow = scope.find_by(id: session[:flow_id])
+    flow unless invitation_unusable?(flow&.activity_flow_invitation)
+  end
+
+  def start_invited_flow(invitation)
+    return super unless active_session_report
+
+    redirect_to activities_flow_override_path(token: invitation.auth_token, **invitation_entry_options)
+  end
+
+  def invitation_entry_options
+    params.permit(:reporting_window, :reporting_window_months, :reporting_window_start, :renewal_required_months, :launcher_timeout).to_h
+  end
+
   def publish_activity(activity, activity_type:)
     newly_added = activity.draft?
     activity.publish!

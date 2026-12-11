@@ -135,6 +135,8 @@ en:
         close: Close this window
         exit_link: Exit without saving
         heading: Are you sure you want to exit?
+    common_questions:
+      heading: Common questions
     community_service:
       city: City
       continue: Continue
@@ -197,6 +199,18 @@ en:
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
+        employment_focused:
+          suggestions:
+          - Pay stubs
+          - 1099 or W-2 tax document
+          - Schedule C (1040) tax document if you’re self-employed
+          - Bank statement showing income earned
+          - Official email or letter from your employer’s HR department with monthly income and hours detailed
+        employment_or_unpaid:
+          suggestions_heading: 'Documents you can upload:'
+          title: Upload documents for %{name}
+          upload_reason_body: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
+          upload_reason_title: Why do I need to upload documents?
         empty_confirmation:
           close: Close this window
           continue: Continue without uploading
@@ -222,6 +236,11 @@ en:
         suggestion_title: Suggested documents
         title: Upload supporting documents for %{name}
         title_generic: Upload supporting documents
+        unpaid_work_only:
+          suggestions:
+          - Letter of employment or contract with role, responsibilities and key dates.
+          - Proof of employment forms from a work supervisor or employer.
+          - Invoices sent, if self-employed.
       remove_file: Remove file
     education:
       add_your_education:
@@ -390,6 +409,17 @@ en:
         show:
           description: If you held multiple jobs during the reporting period, you'll need to add each job separately.
           employment_focused:
+            common_questions:
+              connect_payroll_account:
+                access: Access to your payroll account (if your job has recently ended, you usually still have access to your payroll account for 30-60 days).
+                intro: 'To automatically add your job by connecting to your payroll account, you will need:'
+                login: Login information (username and password) for your payroll account. Some payroll accounts ask for a Company ID and/or security-related questions, too.
+                title: What will I need to connect to my payroll account?
+              seasonal_job:
+                body: If you only worked during certain seasons or periods of the year, you must report your seasonal job directly to %{agency_name}. You can still add other types of jobs or income with Emmy.
+              unpaid_work:
+                body: Right now, %{agency_name} just needs to know about jobs where you earned income (paid or in-kind work). You will be asked about any unpaid work, like an unpaid internship, later.
+                title: What if I have unpaid work to report?
             description: If you need to report multiple jobs, add each job separately. Only include paid and in-kind work. You can report unpaid work later.
             header: Choose how you want to add your job
             options:
@@ -520,6 +550,14 @@ en:
         work_information_title: Work information
       zip_code: Zip code
     entries:
+      employment_focused:
+        common_questions:
+          do_i_need_to_use_emmy:
+            body: Emmy is not required. You may report directly with %{agency_name}, but using Emmy is often faster and easier.
+            title: Do I need to use Emmy?
+          what_is_emmy:
+            body: Emmy is a tool from the Centers for Medicare & Medicaid Services (CMS) that can pull data from your employer's payroll with your consent. Emmy can also help you report your jobs by entering information and optionally, uploading documents.
+            title: What is Emmy?
       show:
         card_heading: 'Enter information related to the following activities:'
         card_item_1: Work or earned income
@@ -552,12 +590,32 @@ en:
         visit_agency: Visit %{agency_acronym} website
     help:
       index:
-        option_four: I'm running into issues with Emmy
-        option_one: How will Emmy use my information?
-        option_three: What if I don't have any information to report?
-        option_two: What if I don't have all my information?
+        dont_have_all_information: What if I don't have all my information?
+        dont_have_any_information: What if I don't have any information to report?
+        information_use: How will Emmy use my information?
+        running_into_issues: I'm running into issues with Emmy
         select_prompt: 'Select an option below:'
         title: Need help?
+      show:
+        dont_have_all_information:
+          heading: 'Please note: you can only use Emmy once to submit your information.'
+          intro: If you don't have all your information, you can submit what you have. %{agency_name} will reach out to you if they need additional information.
+          title: What if I don't have all my information?
+        dont_have_any_information:
+          intro_html: If you don't have any jobs or community engagement to report, you may not need to use Emmy. Return to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> or contact %{agency_name} for support.
+          title: What if I don't have any information to report?
+        go_back: Go back
+        how_emmy_uses_information:
+          heading: Emmy will not save or store your information, and doesn't make any eligibility determinations.
+          intro: Emmy will securely send your information to %{agency_name} so they can determine your Medicaid eligibility.
+          title: How will Emmy use my information?
+        running_into_issues:
+          bullets_html:
+          - Going back to <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a> and clicking on your link again
+          - Trying again later
+          footer_html: If you're still experiencing issues with Emmy, you can submit your information through <a href="%{agency_contact_website}" target="_blank" rel="noopener noreferrer">%{agency_name}</a>.
+          intro: 'If you''re running into issues with Emmy, we recommend:'
+          title: I'm running into issues with Emmy
     hub:
       activity_added: Your %{activity_type} activity has been successfully added to your report.
       add: Add
@@ -686,6 +744,17 @@ en:
         continue: Continue
         error_body: Select at least one month to continue
         legend: 'Please select all that apply:'
+    overrides:
+      show:
+        community_engagement: community engagement
+        confirm: Delete and start new report
+        continue_in_other_tab: You can only work on one Emmy link at a time. Close this tab and go back to the one you’re working on to continue.
+        description: Starting a new report will delete what you've entered in your other report. You can start again, but from the beginning.
+        employment: employment
+        heading: Need to start a new Emmy report?
+        named_description: Starting %{name}’s report will delete what you've entered in your other report. You can start again, but from the beginning.
+        named_heading: Need to start reporting for %{name} instead?
+        title: You’re reporting %{invitation_type} with Emmy in another tab
     reporting_for:
       text_html: Reporting for %{name}
     selected_month_hours:

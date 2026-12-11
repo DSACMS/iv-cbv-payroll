@@ -55,30 +55,8 @@ class FlowController < ApplicationController
 
   def set_flow
     if params[:token].present?
-      token = normalize_token(params[:token])
-      invitation = invitation_class.find_by(auth_token: token)
-
-      unless invitation
-        return redirect_to(root_url, flash: { alert: invalid_token_message })
-      end
-
-      if invitation_unusable?(invitation)
-        track_expired_event(invitation)
-        return redirect_to(expired_invitation_path(invitation))
-      end
-
-      flow_class = flow_class(flow_param)
-      device_id = cookies.permanent.signed[:device_id]
-      @flow = flow_class.create_from_invitation(
-            invitation,
-            device_id,
-            params
-          )
-
-      @cbv_flow = @flow # Maintain for compatibility until all controllers are converted
-      set_flow_session(@flow.id, flow_param)
-      apply_launcher_overrides
-      track_invitation_clicked_event(invitation, @flow)
+      invitation = usable_invitation
+      start_invited_flow(invitation) if invitation
     elsif session[:flow_id]
       begin
         # For activity-scoped controllers, require the ActivityFlow class be
@@ -103,6 +81,35 @@ class FlowController < ApplicationController
       track_deeplink_without_cookie_event
       redirect_to root_url(cbv_flow_timeout: true), flash: { slim_alert: { type: "info", message_html: t("cbv.error_missing_token_html") } }
     end
+  end
+
+  def usable_invitation
+    invitation = invitation_class.find_by(auth_token: normalize_token(params[:token]))
+    if invitation.nil?
+      redirect_to root_url, flash: { alert: invalid_token_message }
+    elsif invitation_unusable?(invitation)
+      track_expired_event(invitation)
+      redirect_to expired_invitation_path(invitation)
+    else
+      return invitation
+    end
+    nil
+  end
+
+  def start_invited_flow(invitation)
+    create_invited_flow(invitation)
+    activate_invited_flow(invitation)
+  end
+
+  def create_invited_flow(invitation)
+    @flow = @cbv_flow = flow_class(flow_param).create_from_invitation(invitation, cookies.permanent.signed[:device_id], params)
+    apply_launcher_overrides
+    @flow
+  end
+
+  def activate_invited_flow(invitation)
+    set_flow_session(@flow.id, flow_param)
+    track_invitation_clicked_event(invitation, @flow)
   end
 
   def track_generic_link_clicked_event(flow)

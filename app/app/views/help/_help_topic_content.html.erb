@@ -1,19 +1,64 @@
-<p id="help-modal-description"><%= t("help.show.#{topic}.intro") if t("help.show.#{topic}.intro", default: "").present? %></p>
+<% i18n_scope = local_assigns.fetch(:i18n_scope, "help.show")
+   description_id = local_assigns.fetch(:description_id, "help-modal-description")
+   topic_scope = "#{i18n_scope}.#{topic}"
 
-<% if t("help.show.#{topic}.security_message", default: '').present? %>
-  <p><%= t("help.show.#{topic}.security_message") %></p>
+   # Builds the full i18n key for a field on the current topic, e.g.
+   # "help.show.username.intro_html".
+   topic_key = ->(field) { "#{topic_scope}.#{field}" }
+
+   # Interpolation values shared by every "_html" field that can reference
+   # the agency by name or link to its website.
+   agency_interpolations = {
+    agency_name: agency_translation("shared.agency_full_name"),
+    agency_contact_website: current_agency&.agency_contact_website
+   }
+
+   # Prefer the "_html" version of a field if it exists, falling back to the plain text version otherwise.
+   intro_html = t(topic_key.("intro_html"), **agency_interpolations, default: "")
+   intro = intro_html.presence || t(topic_key.("intro"), agency_name: agency_interpolations[:agency_name], default: "")
+
+   security_message = t(topic_key.("security_message"), default: "")
+   heading = t(topic_key.("heading"), default: "")
+   body = t(topic_key.("body"), default: "")
+   footer = t(topic_key.("footer_html"), **agency_interpolations, default: "")
+
+   steps = t(topic_scope, default: {}).select { |key, _| key.to_s.start_with?("step") }
+   bullets = Array(t(topic_key.("bullets_html"), **agency_interpolations, default: nil)) %>
+<p id="<%= description_id %>"><%= intro if intro.present? %></p>
+
+<% if security_message.present? %>
+  <p><%= security_message %></p>
 <% end %>
 
-<ol>
-  <% steps = t("help.show.#{topic}", default: {}).select { |k, _| k.to_s.start_with?("step") } %>
-  <% steps.each do |step, _| %>
-    <li>
-      <strong><%= t("help.show.#{topic}.#{step}.title") %></strong>
-      <ul class="help-modal__main-bullets">
-        <% Array(t("help.show.#{topic}.#{step}.content", default: [])).each do |content| %>
-          <li><%= content %></li>
-        <% end %>
-      </ul>
-    </li>
-  <% end %>
-</ol>
+<% if steps.any? %>
+  <ol>
+    <% steps.each_key do |step| %>
+      <li>
+        <strong><%= t(topic_key.("#{step}.title")) %></strong>
+        <ul class="help-modal__main-bullets">
+          <% Array(t(topic_key.("#{step}.content"), default: nil)).each do |content| %>
+            <li><%= content %></li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ol>
+<% end %>
+
+<% if bullets.any? %>
+  <ul class="help-modal__main-bullets">
+    <% bullets.each do |bullet| %>
+      <li><%= bullet %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% if heading.present? %>
+  <p>
+    <strong><%= heading %></strong>
+  </p>
+<% end %>
+
+<% if footer.present? %>
+  <p><%= footer %></p>
+<% end %>

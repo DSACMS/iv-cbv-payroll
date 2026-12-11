@@ -118,3 +118,12 @@
     padding: units(2);
   }
 }
+
+.activity-override .activity-override__confirm {
+  color: color("error-dark");
+  box-shadow: inset 0 0 0 2px currentColor;
+
+  &:hover {
+    background-color: color("error-lighter");
+  }
+}

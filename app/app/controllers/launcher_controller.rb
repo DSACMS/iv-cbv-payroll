@@ -40,41 +40,41 @@ class LauncherController < ApplicationController
   def simple_create
     raw = params.fetch(:launcher, params)
     if raw.key?(:reporting_window_start) || raw.key?(:launcher_timeout)
-      return render json: { error: "Parameter not allowed" }, status: :unprocessable_entity
+      return render json: { error: "Parameter not allowed" }, status: :unprocessable_content
     end
 
     permitted = simple_launcher_params
 
     unless permitted[:flow_type].in?(%w[cbv activity])
-      return render json: { error: "Invalid flow_type" }, status: :unprocessable_entity
+      return render json: { error: "Invalid flow_type" }, status: :unprocessable_content
     end
 
     unless permitted[:client_agency_id].in?(Rails.application.config.client_agencies.client_agency_ids)
-      return render json: { error: "Invalid client_agency_id" }, status: :unprocessable_entity
+      return render json: { error: "Invalid client_agency_id" }, status: :unprocessable_content
     end
 
     if permitted[:reporting_window].present? && !permitted[:reporting_window].in?(%w[application renewal])
-      return render json: { error: "Invalid reporting_window" }, status: :unprocessable_entity
+      return render json: { error: "Invalid reporting_window" }, status: :unprocessable_content
     end
 
     if permitted[:reporting_window_months].present? && !permitted[:reporting_window_months].to_i.between?(1, 6)
-      return render json: { error: "reporting_window_months must be between 1 and 6" }, status: :unprocessable_entity
+      return render json: { error: "reporting_window_months must be between 1 and 6" }, status: :unprocessable_content
     end
 
     if permitted[:renewal_required_months].present? && !permitted[:renewal_required_months].to_i.between?(1, 6)
-      return render json: { error: "renewal_required_months must be between 1 and 6" }, status: :unprocessable_entity
+      return render json: { error: "renewal_required_months must be between 1 and 6" }, status: :unprocessable_content
     end
 
     if permitted[:test_scenario].present? && !permitted[:test_scenario].in?(FAKE_SCENARIO_KEYS + TEST_SCENARIOS.keys)
-      return render json: { error: "Invalid test_scenario" }, status: :unprocessable_entity
+      return render json: { error: "Invalid test_scenario" }, status: :unprocessable_content
     end
 
     unless permitted[:launch_type].in?(%w[generic tokenized])
-      return render json: { error: "Invalid launch_type" }, status: :unprocessable_entity
+      return render json: { error: "Invalid launch_type" }, status: :unprocessable_content
     end
 
     if permitted[:launch_type] == "generic" && permitted[:flow_type] == "activity"
-      return render json: { error: "Generic launch is not supported for activity flow" }, status: :unprocessable_entity
+      return render json: { error: "Generic launch is not supported for activity flow" }, status: :unprocessable_content
     end
 
     flow_type = permitted[:flow_type]
@@ -256,7 +256,7 @@ class LauncherController < ApplicationController
 
   def render_launcher_error(message)
     respond_to do |format|
-      format.json { render json: { error: message }, status: :unprocessable_entity }
+      format.json { render json: { error: message }, status: :unprocessable_content }
       format.html { redirect_to "/launcher/advanced", alert: message }
     end
   end

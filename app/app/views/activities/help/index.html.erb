@@ -1,9 +1,27 @@
-<h2 id="ce-help-modal-heading"><%= t("activities.help.index.title") %></h2>
-<p id="ce-help-modal-description"><%= t("activities.help.index.select_prompt") %></p>
+<%= turbo_frame_tag "ce_help_modal_content" do %>
+  <h2 id="ce-help-modal-heading"><%= t("activities.help.index.title") %></h2>
+  <p id="ce-help-modal-description"><%= t("activities.help.index.select_prompt") %></p>
 
-<%= link_to t("activities.help.index.option_one"), "#", class: "usa-button help-modal__button" %>
-<%= link_to t("activities.help.index.option_two"), "#", class: "usa-button help-modal__button" %>
-<%= link_to t("activities.help.index.option_three"), "#", class: "usa-button help-modal__button" %>
-<%= link_to t("activities.help.index.option_four"), "#", class: "usa-button help-modal__button" %>
+  <%= render "help/help_topic_link",
+    topic: "how_emmy_uses_information",
+    text: t("activities.help.index.information_use"),
+    topic_path: activities_flow_help_topic_path(topic: "how_emmy_uses_information"),
+    turbo_frame_id: "ce_help_modal_content" %>
+  <%= render "help/help_topic_link",
+    topic: "dont_have_all_information",
+    text: t("activities.help.index.dont_have_all_information"),
+    topic_path: activities_flow_help_topic_path(topic: "dont_have_all_information"),
+    turbo_frame_id: "ce_help_modal_content" %>
+  <%= render "help/help_topic_link",
+    topic: "dont_have_any_information",
+    text: t("activities.help.index.dont_have_any_information"),
+    topic_path: activities_flow_help_topic_path(topic: "dont_have_any_information"),
+    turbo_frame_id: "ce_help_modal_content" %>
+  <%= render "help/help_topic_link",
+    topic: "running_into_issues",
+    text: t("activities.help.index.running_into_issues"),
+    topic_path: activities_flow_help_topic_path(topic: "running_into_issues"),
+    turbo_frame_id: "ce_help_modal_content" %>
 
-<%= render "help/feedback_section", heading_id: "ce-help-feedback-heading" %>
+  <%= render "help/feedback_section", heading_id: "ce-help-feedback-heading" %>
+<% end %>

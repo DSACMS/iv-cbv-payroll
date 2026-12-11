@@ -187,6 +187,50 @@ RSpec.describe Activities::EntriesController do
         end
       end
 
+      context "with an in-progress report in this browser" do
+        let(:active_invitation) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, individual_id: "member-1")) }
+        let(:active) { ActivityFlow.create_from_invitation(active_invitation, SecureRandom.uuid) }
+
+        before do
+          session[:flow_type] = "activity"
+          session[:flow_id] = active.id
+        end
+
+        it "warns when the same link is opened again without starting a new report" do
+          expect { get :show, params: { token: active_invitation.auth_token } }.not_to change(ActivityFlow, :count)
+          expect(response).to redirect_to(activities_flow_override_path(token: active_invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "warns when another link is opened for the same agency member" do
+          invitation.update!(cbv_applicant: create(:cbv_applicant, individual_id: "member-1"))
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "requires confirmation even when names match but the agency member IDs differ" do
+          invitation.update!(cbv_applicant: create(:cbv_applicant, individual_id: "member-2"))
+          expect { get :show, params: { token: invitation.auth_token } }.not_to change(ActivityFlow, :count)
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+          expect(session[:flow_id]).to eq(active.id)
+        end
+
+        it "keeps identical member IDs from different agencies separate" do
+          invitation.update!(client_agency_id: "la_ldh", cbv_applicant: create(:cbv_applicant, :la_ldh, individual_id: "member-1"))
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to redirect_to(activities_flow_override_path(token: invitation.auth_token))
+        end
+
+        it "starts the new report directly once the old report has been submitted" do
+          active.update!(completed_at: Time.current)
+          get :show, params: { token: invitation.auth_token }
+          expect(response).to have_http_status(:ok)
+          expect(session[:flow_id]).to eq(invitation.activity_flows.sole.id)
+          expect(active.reload).to be_complete
+        end
+      end
+
       context "with agency-supplied names" do
         let(:applicant) { create(:cbv_applicant, first_name: "Lisa", last_name: "Williams") }
         let(:invitation) { create(:activity_flow_invitation, cbv_applicant: applicant) }
@@ -246,6 +290,16 @@ RSpec.describe Activities::EntriesController do
   end
 
   describe "employment focused entry page" do
+    context "with a generic link" do
+      it "renders the employment-focused entry without common questions" do
+        get :show, params: { client_agency_id: "sandbox", employment_focused: true }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_selector("h1", text: I18n.t("activities.entries.show.employment_focused.header"))
+        expect(page).to have_no_selector("h2", text: I18n.t("activities.common_questions.heading"))
+      end
+    end
+
     context "when the flow is employment_focused" do
       let(:invitation) { create(:activity_flow_invitation, employment_focused: true) }
 
@@ -260,6 +314,22 @@ RSpec.describe Activities::EntriesController do
         get :show, params: { token: invitation.auth_token }
 
         expect(response.body).to include(activities_flow_income_add_your_work_path)
+      end
+
+      it "wires both collapsed questions to help-text tracking" do
+        get :show, params: { token: invitation.auth_token }
+
+        page = Capybara.string(response.body)
+        tracking_button = 'button[aria-expanded="false"][data-controller="common-questions"][data-action="click->common-questions#view"][data-page="employment_entry"]'
+
+        expect(page).to have_selector(
+          "#{tracking_button}[data-section-identifier='what_is_emmy']",
+          text: I18n.t("activities.entries.employment_focused.common_questions.what_is_emmy.title"), exact_text: true, normalize_ws: true
+        )
+        expect(page).to have_selector(
+          "#{tracking_button}[data-section-identifier='do_i_need_to_use_emmy']",
+          text: I18n.t("activities.entries.employment_focused.common_questions.do_i_need_to_use_emmy.title"), exact_text: true, normalize_ws: true
+        )
       end
     end
 

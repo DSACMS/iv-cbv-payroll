@@ -7,6 +7,44 @@ All notable changes to Emmy App are documented here. Each entry is classified
 MAJOR entries mean states should expect to update training materials or
 integrations, and are accompanied by a notification.
 
+## 0.22.0
+
+### Emmy Income only user facing changes
+- No changes, nothing to review!
+
+### Emmy CE only user facing changes
+- Exit navigation is broken on the job selection screen [(#193)](https://github.com/CMS-Enterprise/emmy-app/pull/193) - Jake Wheeler [[FFS-5316]](https://jiraent.cms.gov/browse/FFS-5316)
+- Rename "Job Training" to "Work Program" everywhere in our codebase [(#192)](https://github.com/CMS-Enterprise/emmy-app/pull/192) - krista-skylight [[FFS-4460]](https://jiraent.cms.gov/browse/FFS-4460)
+- Add "Help" button and modal to Emmy CE header [(#170)](https://github.com/CMS-Enterprise/emmy-app/pull/170) - Chris [[FFS-5165]](https://jiraent.cms.gov/browse/FFS-5165)
+- Update unpaid work field labels and build new month selection/details screens for Work program and Community service [(#191)](https://github.com/CMS-Enterprise/emmy-app/pull/191) - Daphne Gold [[FFS-5154]](https://jiraent.cms.gov/browse/FFS-5154)
+- Update Argyle-related Mixpanel tracking to handle three new webhook events [(#165)](https://github.com/CMS-Enterprise/emmy-app/pull/165) - krista-skylight [[FFS-4435]](https://jiraent.cms.gov/browse/FFS-4435)
+- change syncing to make it so that its possible to link to the multiple jobs page [(#189)](https://github.com/CMS-Enterprise/emmy-app/pull/189) - iannorriswork [[FFS-5041]](https://jiraent.cms.gov/browse/FFS-5041)
+- Update Job screener radio option copy and default accordion state [(#176)](https://github.com/CMS-Enterprise/emmy-app/pull/176) - Jake Wheeler [[FFS-5152]](https://jiraent.cms.gov/browse/FFS-5152)
+- add job selection report page [(#188)](https://github.com/CMS-Enterprise/emmy-app/pull/188) - iannorriswork [[FFS-5041]](https://jiraent.cms.gov/browse/FFS-5041)
+- Update content on unpaid work and education routing screens for clarity [(#167)](https://github.com/CMS-Enterprise/emmy-app/pull/167) - Jake Wheeler [[FFS-5164]](https://jiraent.cms.gov/browse/FFS-5164)
+- Same-term enrollment statuses split into separate enrollments after partially self-attested flow [(#144)](https://github.com/CMS-Enterprise/emmy-app/pull/144) - krista-skylight [[FFS-5147]](https://jiraent.cms.gov/browse/FFS-5147)
+- Update Education screener helper text and radio option descriptions [(#162)](https://github.com/CMS-Enterprise/emmy-app/pull/162) - krista-skylight [[FFS-5148]](https://jiraent.cms.gov/browse/FFS-5148)
+- Notify users when encrypted or unsafe uploads are rejected [(#140)](https://github.com/CMS-Enterprise/emmy-app/pull/140) - Chris [[FFS-4876]](https://jiraent.cms.gov/browse/FFS-4876)
+- Add self-attest link and update helper text on NSC verify enrollment screen [(#166)](https://github.com/CMS-Enterprise/emmy-app/pull/166) - Chris [[FFS-5149]](https://jiraent.cms.gov/browse/FFS-5149)
+- Link to submit feedback from the help modal [(#158)](https://github.com/CMS-Enterprise/emmy-app/pull/158) - krista-skylight [[FFS-3408]](https://jiraent.cms.gov/browse/FFS-3408)
+- Fix inconsistent vertical spacing on Edit link [(#161)](https://github.com/CMS-Enterprise/emmy-app/pull/161) - Daphne Gold [[FFS-5064]](https://jiraent.cms.gov/browse/FFS-5064)
+- Modify schemas in support of returning all eligible jobs f… [(#141)](https://github.com/CMS-Enterprise/emmy-app/pull/141) - iannorriswork [[FFS-5040]](https://jiraent.cms.gov/browse/FFS-5040)
+- Implement navigation on new search results page [(#145)](https://github.com/CMS-Enterprise/emmy-app/pull/145) - krista-skylight [[FFS-4306]](https://jiraent.cms.gov/browse/FFS-4306)
+- Show required-field asterisks only when the explanatory label is visible [(#139)](https://github.com/CMS-Enterprise/emmy-app/pull/139) - krista-skylight [[FFS-5144]](https://jiraent.cms.gov/browse/FFS-5144)
+
+### Other/Maintenance (Not user facing)
+- Bump webmock, selenium-webdriver, rubocop, net-ssh, lookbook, rack, net-sftp, grover
+- Only skip host authorization for /health exactly [(#160)](https://github.com/CMS-Enterprise/emmy-app/pull/160) - sean-navapbc [[FFS-5119]](https://jiraent.cms.gov/browse/FFS-5119)
+- Add Percy support and inline visual snapshots to our E2E test suite [(#172)](https://github.com/CMS-Enterprise/emmy-app/pull/172) - Daphne Gold [[FFS-4431]](https://jiraent.cms.gov/browse/FFS-4431)
+- No ticket: remove dev dependencies from prod image [(#187)](https://github.com/CMS-Enterprise/emmy-app/pull/187) - Jake Wheeler
+- fix: patch Ruby/JS dependencies for CVEs flagged by bundler-audit/npm audit [(#186)](https://github.com/CMS-Enterprise/emmy-app/pull/186) - github-actions[bot]
+- fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore [(#184)](https://github.com/CMS-Enterprise/emmy-app/pull/184) - github-actions[bot]
+- fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore [(#174)](https://github.com/CMS-Enterprise/emmy-app/pull/174) - github-actions[bot]
+- No ticket: fix PR environment deployment & cleanup jobs [(#171)](https://github.com/CMS-Enterprise/emmy-app/pull/171) - Jake Wheeler
+- No ticket: Fix reviewer lottery job [(#168)](https://github.com/CMS-Enterprise/emmy-app/pull/168) - Jake Wheeler
+- fix: patch Dockerfile for OS-level CVEs flagged by Trivy/Anchore [(#157)](https://github.com/CMS-Enterprise/emmy-app/pull/157) - github-actions[bot]
+- add ben reviewer lottery [(#163)](https://github.com/CMS-Enterprise/emmy-app/pull/163) - krista-skylight
+
 ## 0.21.0
 
 ### Emmy Income only user facing changes

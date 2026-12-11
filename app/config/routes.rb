@@ -10,6 +10,8 @@ Rails.application.routes.draw do
     get "/health/test_rendering", to: "health_check#test_rendering"
     get "/help", to: "help#index", as: :help
     get "/help/:topic", to: "help#show", as: :help_topic
+    get "/activities/help", to: "activities/help#index", as: :activities_flow_help
+    get "/activities/help/:topic", to: "activities/help#show", as: :activities_flow_help_topic
     get "/maintenance", to: "maintenance#show"
     get "/technical_difficulties", to: "maintenance#technical_difficulties"
     # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -131,6 +133,8 @@ Rails.application.routes.draw do
       end
 
       # Tokenized links
+      get "start/:token/override", to: "overrides#show", as: :override
+      post "start/:token/override", to: "overrides#create"
       get "start/:token", to: "entries#show", as: :start, token: /[^\/]+/
 
       # Generic links by agency

@@ -1,9 +1,14 @@
-<% title = t(@activity.document_upload_title_i18n_key, name: @activity.document_upload_object_title) %>
+<% employment_or_unpaid_flow = @flow.employment_focused? || @flow.unpaid_work_only? %>
+<% employment_or_unpaid_upload = employment_or_unpaid_flow && @activity.is_a?(EmploymentActivity) %>
+<% title_key = @activity.document_upload_title_i18n_key %>
+<% title_key = "activities.document_uploads.new.employment_or_unpaid.title" if employment_or_unpaid_upload && title_key == "activities.document_uploads.new.title" %>
+<% title = t(title_key, name: @activity.document_upload_object_title) %>
 <% upload_max_file_size = current_agency.max_document_upload_size_bytes %>
 <% upload_allowed_content_types = current_agency.allowed_document_content_types.join(",") %>
 <% upload_allowed_types_sentence = document_upload_allowed_types_sentence(current_agency) %>
 <% content_for :title, title %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title', name: 'name') %>
+<%# i18n-tasks-use t('activities.document_uploads.new.employment_or_unpaid.title', name: 'name') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.title_generic') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.suggestion_text_html') %>
 <%# i18n-tasks-use t('activities.document_uploads.new.suggestion_title') %>
@@ -97,10 +102,34 @@
 
   <div class="usa-error-message" hidden data-document-upload-target="error" role="alert"></div>
 
-  <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
-    <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
-    <% accordion.with_accordion_item do %>
-      <%= t(@activity.document_upload_suggestion_text) %>
+  <% if employment_or_unpaid_upload %>
+    <% suggestions = @flow.employment_focused? ? t(".employment_focused.suggestions") : t(".unpaid_work_only.suggestions") %>
+    <section id="document-upload-suggestions" aria-labelledby="document-upload-suggestions-heading" class="margin-top-3">
+      <h2 id="document-upload-suggestions-heading" class="font-body-md text-bold margin-y-0">
+        <%= t(".employment_or_unpaid.suggestions_heading") %>
+      </h2>
+      <ul class="usa-list margin-top-0">
+        <% suggestions.each do |suggestion| %>
+          <li>
+            <%= suggestion %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+    <div class="usa-accordion--icon-end">
+      <%= render AccordionComponent.new(id: "document-upload-reason", heading_level: 2) do |accordion| %>
+        <% accordion.with_title { t(".employment_or_unpaid.upload_reason_title") } %>
+        <% accordion.with_accordion_item do %>
+          <%= t(".employment_or_unpaid.upload_reason_body", agency_name: agency_translation("shared.agency_full_name")) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render(AccordionComponent.new(id: "document-upload-suggestions")) do |accordion| %>
+      <% accordion.with_title { t(@activity.document_upload_suggestion_title_i18n_key) } %>
+      <% accordion.with_accordion_item do %>
+        <%= t(@activity.document_upload_suggestion_text) %>
+      <% end %>
     <% end %>
   <% end %>
   <% if @activity.manual_education_upload? %>

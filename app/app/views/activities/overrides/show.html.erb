@@ -1,0 +1,13 @@
+<% title = t(".title", invitation_type: @flow.employment_focused? ? t(".employment") : t(".community_engagement")) %>
+<% content_for :title, title %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
+<div class="activity-override measure-5">
+  <%= render WarningIconComponent.new %>
+  <h1 class="margin-top-2"><%= title %></h1>
+  <p><%= t(".continue_in_other_tab") %></p>
+  <div class="divider margin-y-5" aria-hidden="true"></div>
+  <h2><%= @name ? t(".named_heading", name: @name) : t(".heading") %></h2>
+  <p><%= @name ? t(".named_description", name: @name) : t(".description") %></p>
+  <%= button_to t(".confirm"), override_path, params: { confirmation: @confirmation },
+      class: "usa-button usa-button--outline activity-override__confirm margin-top-1" %>
+</div>

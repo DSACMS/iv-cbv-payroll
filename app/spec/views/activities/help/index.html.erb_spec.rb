@@ -9,10 +9,10 @@ RSpec.describe "activities/help/index", type: :view do
   it "renders the title, prompt, and all four options" do
     expect(content).to have_selector("h2", text: I18n.t("activities.help.index.title"))
     expect(content).to have_content(I18n.t("activities.help.index.select_prompt"))
-    expect(content).to have_link(I18n.t("activities.help.index.option_one"))
-    expect(content).to have_link(I18n.t("activities.help.index.option_two"))
-    expect(content).to have_link(I18n.t("activities.help.index.option_three"))
-    expect(content).to have_link(I18n.t("activities.help.index.option_four"))
+    expect(content).to have_link(I18n.t("activities.help.index.information_use"), href: activities_flow_help_topic_path(topic: "how_emmy_uses_information"))
+    expect(content).to have_link(I18n.t("activities.help.index.dont_have_all_information"), href: activities_flow_help_topic_path(topic: "dont_have_all_information"))
+    expect(content).to have_link(I18n.t("activities.help.index.dont_have_any_information"), href: activities_flow_help_topic_path(topic: "dont_have_any_information"))
+    expect(content).to have_link(I18n.t("activities.help.index.running_into_issues"), href: activities_flow_help_topic_path(topic: "running_into_issues"))
   end
 
   it "separates feedback from the options with a heading and description" do

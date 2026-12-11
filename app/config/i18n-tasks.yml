@@ -147,6 +147,7 @@ ignore_missing:
     # Activity Hub flow pages/models
     - "shared.credit_hours*"
     - "activities.*"
+    - "activities.help.show.go_back"
     - "pages.activity_flow_timeout.*"
     - "cbv.*.activity_flow.*" # ActivityFlow copy overrides in controllers/views from CBV flow
     - "activerecord.errors.models.work_program_activity.*"
@@ -199,6 +200,7 @@ ignore_unused:
     - "activities.education.add_your_term.edit.enrollment_status_options.*"
     - "activities.education.types.*"
     - "activities.submit.pdf.activity_types.*"
+    - "activities.help.*"
     - "cbv.applicant_informations.*"
     - "help.*"
     - "components.enrollment_term_table_component.*"

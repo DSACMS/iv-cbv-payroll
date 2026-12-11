@@ -25,3 +25,27 @@
 </ol>
 
 <%= link_to t("activities.entries.show.employment_focused.get_started"), activities_flow_income_add_your_work_path, class: "btn btn-primary usa-button" %>
+
+<% if @flow.tokenized? %>
+  <%= render CommonQuestionsComponent.new(heading_id: "employment-entry-questions-heading") do %>
+    <%= render AccordionComponent.new(
+          id: "employment-entry-what-is-emmy",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "what_is_emmy",
+          data_page: "employment_entry"
+        ) do |accordion| %>
+      <% accordion.with_title { t(".common_questions.what_is_emmy.title") } %>
+      <% accordion.with_accordion_item { t(".common_questions.what_is_emmy.body") } %>
+    <% end %>
+
+    <%= render AccordionComponent.new(
+          id: "employment-entry-do-i-need-to-use-emmy",
+          data_action: "click->common-questions#view",
+          data_section_identifier: "do_i_need_to_use_emmy",
+          data_page: "employment_entry"
+        ) do |accordion| %>
+      <% accordion.with_title { t(".common_questions.do_i_need_to_use_emmy.title") } %>
+      <% accordion.with_accordion_item { t(".common_questions.do_i_need_to_use_emmy.body", agency_name: agency_translation("shared.agency_full_name")) } %>
+    <% end %>
+  <% end %>
+<% end %>

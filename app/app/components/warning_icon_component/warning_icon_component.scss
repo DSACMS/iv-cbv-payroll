@@ -1,0 +1,14 @@
+@use "uswds" as *;
+
+.warning-icon {
+  display: inline-flex;
+  padding: units(1.5);
+  border-radius: radius("lg");
+  background-color: color("yellow-5");
+  color: color("yellow-60v");
+
+  .usa-icon {
+    height: units(4);
+    width: units(4);
+  }
+}

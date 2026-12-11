@@ -224,7 +224,7 @@ RSpec.describe Aggregators::AggregatorReports::ArgyleReport, type: :service do
 
     context "when no paystub date information is available" do
       let(:paystubs) do
-        [ OpenStruct.new(pay_date: nil) ]
+        [ Aggregators::ResponseObjects::Paystub.new(pay_date: nil) ]
       end
 
       it "returns nil if no paystub date information available" do
@@ -234,7 +234,7 @@ RSpec.describe Aggregators::AggregatorReports::ArgyleReport, type: :service do
 
     context "when the latest date is available" do
       let(:paystubs) do
-        [ OpenStruct.new(pay_date: "2021-02-01"), OpenStruct.new(pay_date: "2021-03-02") ]
+        [ Aggregators::ResponseObjects::Paystub.new(pay_date: "2021-02-01"), Aggregators::ResponseObjects::Paystub.new(pay_date: "2021-03-02") ]
       end
 
       it "returns the latest date when dates available, compared to current time" do

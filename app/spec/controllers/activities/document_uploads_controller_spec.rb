@@ -5,13 +5,17 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
   render_views
 
+  let(:employment_focused) { false }
+  let(:unpaid_work_only) { false }
   let(:activity_flow) do
     create(
       :activity_flow,
       volunteering_activities_count: 0,
       work_program_activities_count: 0,
       education_activities_count: 0,
-      reporting_window_months: 1
+      reporting_window_months: 1,
+      employment_focused: employment_focused,
+      unpaid_work_only: unpaid_work_only
     )
   end
 
@@ -99,6 +103,130 @@ RSpec.describe Activities::DocumentUploadsController, type: :controller do
 
       expect(controller).to have_received(:track_event).once.with(TrackEvent::WorkProgramDocumentUploadValidationFailed,
         work_program_activity_id: activity.id, error_fields: %w[document_uploads])
+    end
+  end
+
+  describe "flow-specific upload copy" do
+    let(:activity) { create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type) }
+    let(:compensation_type) { :paid }
+    let(:rendered) { Capybara.string(response.body) }
+    let(:upload_params) { { employment_id: activity.id } }
+
+    before { get :new, params: upload_params }
+
+    it "keeps the original title for standard CE" do
+      expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+    end
+
+    it "keeps the document suggestions in an accordion for standard CE" do
+      expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+      expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+      expect(rendered).to have_no_selector("#document-upload-reason")
+    end
+
+    context "with unpaid work in standard CE" do
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "keeps the original title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "keeps the unpaid document suggestions in an accordion" do
+        expect(rendered).to have_button(I18n.t("activities.employment.unpaid_or_in_kind.document_upload_suggestion_title"))
+        expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+        expect(rendered).to have_no_selector("#document-upload-reason")
+      end
+    end
+
+    context "in an employment-focused flow" do
+      let(:employment_focused) { true }
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
+      end
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "shows the document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
+      it "explains why documents are needed between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
+      context "with in-kind work" do
+        let(:compensation_type) { :unpaid_or_in_kind }
+
+        it "uses the new title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+        end
+
+        it "shows the same always-visible document list" do
+          suggestions = rendered.find("#document-upload-suggestions")
+
+          expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.employment_focused.suggestions"))
+          expect(suggestions).to have_no_selector("button")
+        end
+      end
+    end
+
+    context "in an unpaid-work-only flow" do
+      let(:unpaid_work_only) { true }
+      let(:compensation_type) { :unpaid_or_in_kind }
+
+      it "uses the new title" do
+        expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: activity.employer_name), exact_text: true)
+      end
+
+      it "shows the unpaid document suggestions as a list without an accordion" do
+        suggestions = rendered.find("#document-upload-suggestions")
+
+        expect(suggestions).to have_selector("h2", text: I18n.t("activities.document_uploads.new.employment_or_unpaid.suggestions_heading"), exact_text: true, normalize_ws: true)
+        expect(suggestions.all("li").map { |item| item.text(normalize_ws: true) }).to eq(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions"))
+        expect(suggestions).to have_no_selector("button")
+      end
+
+      it "shows the same explanation between the list and continue button" do
+        reason = rendered.find("#document-upload-reason")
+
+        expect(reason).to have_button(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_title"))
+        expect(reason).to have_text(I18n.t("activities.document_uploads.new.employment_or_unpaid.upload_reason_body", agency_name: I18n.t("shared.agency_full_name.sandbox")), normalize_ws: true)
+        expect(rendered.all("#document-upload-suggestions, #document-upload-reason, #document-upload-continue", visible: :all).map { |element| element[:id] })
+          .to eq(%w[document-upload-suggestions document-upload-reason document-upload-continue])
+      end
+
+      context "with a community service upload" do
+        let(:activity) { create(:volunteering_activity, activity_flow: activity_flow) }
+        let(:upload_params) { { community_service_id: activity.id } }
+
+        it "keeps the original community service title" do
+          expect(rendered).to have_selector("h1", text: I18n.t("activities.document_uploads.new.title", name: activity.document_upload_object_title), exact_text: true)
+        end
+
+        it "keeps the community service document accordion" do
+          expect(rendered).to have_button(I18n.t("activities.document_uploads.new.suggestion_title"))
+          expect(rendered).to have_no_selector("#document-upload-suggestions-heading")
+          expect(rendered).to have_no_selector("#document-upload-reason")
+          expect(rendered).to have_no_text(I18n.t("activities.document_uploads.new.unpaid_work_only.suggestions").first)
+        end
+      end
     end
   end
 

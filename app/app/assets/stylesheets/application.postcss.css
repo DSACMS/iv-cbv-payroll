@@ -15,3 +15,4 @@
 /* Import styling from ViewComponents */
 @forward "../../components/activity_flow_progress_indicator/activity_flow_progress_indicator.scss";
 @forward "../../components/activity_flow_header_component/activity_flow_header_component.scss";
+@forward "../../components/warning_icon_component/warning_icon_component.scss";

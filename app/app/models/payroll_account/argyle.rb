@@ -1,5 +1,6 @@
 class PayrollAccount::Argyle < PayrollAccount
-  before_destroy :safely_delete_aggregator_account
+  before_destroy { @destroy_argyle_environment = argyle_environment }
+  after_destroy_commit :safely_delete_aggregator_account
 
   # Temporary: Skip redaction for pre-migration Argyle accounts, since the
   # Argyle account will be deleted soon anyway
@@ -78,14 +79,17 @@ class PayrollAccount::Argyle < PayrollAccount
   end
 
   def safely_delete_aggregator_account
-    delete_aggregator_account
+    delete_aggregator_account(@destroy_argyle_environment)
   rescue => ex
     Rails.logger.error "Unable to delete Argyle account #{aggregator_account_id}: #{ex.message}"
   end
 
-  def delete_aggregator_account
-    argyle_environment = Rails.application.config.client_agencies[flow.cbv_applicant.client_agency_id].argyle_environment
-    argyle = Aggregators::Sdk::ArgyleService.new(argyle_environment)
+  def argyle_environment
+    Rails.application.config.client_agencies[flow.cbv_applicant.client_agency_id].argyle_environment
+  end
+
+  def delete_aggregator_account(environment = argyle_environment)
+    argyle = Aggregators::Sdk::ArgyleService.new(environment)
     argyle.delete_account_api(account: aggregator_account_id)
   rescue Faraday::ResourceNotFound
     # Account already deleted on Argyle's side

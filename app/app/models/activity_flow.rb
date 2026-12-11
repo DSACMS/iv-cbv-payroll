@@ -40,7 +40,7 @@ class ActivityFlow < Flow
     attrs[:employment_focused] = invitation.employment_focused if invitation.respond_to?(:employment_focused)
     attrs[:unpaid_work_only] = invitation.unpaid_work_only
 
-    create(
+    create!(
       activity_flow_invitation: invitation,
       cbv_applicant: invitation.cbv_applicant || CbvApplicant.create(client_agency_id: invitation.client_agency_id),
       device_id: device_id,
@@ -135,6 +135,15 @@ class ActivityFlow < Flow
 
   def invitation_id
     activity_flow_invitation_id
+  end
+
+  def for_invitation_recipient?(invitation)
+    return true if activity_flow_invitation_id == invitation.id
+    return false unless cbv_applicant.client_agency_id == invitation.client_agency_id
+    return true if cbv_applicant_id == invitation.cbv_applicant_id
+
+    individual_id = invitation.cbv_applicant&.individual_id
+    individual_id.present? && individual_id == cbv_applicant.individual_id
   end
 
   def tokenized?
