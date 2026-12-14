@@ -70,6 +70,7 @@ module TrackEvent
   ApplicantReceivedArgyleData = "ApplicantReceivedArgyleData"
   ApplicantRedirectedToArgyleEmployerLogin = "ApplicantRedirectedToArgyleEmployerLogin"
   ApplicantRemovedArgyleAccount = "ApplicantRemovedArgyleAccount"
+  ApplicantReplacedActivityFlow = "ApplicantReplacedActivityFlow"
   ApplicantReportFailedUsefulRequirements = "ApplicantReportFailedUsefulRequirements"
   ApplicantReportMetUsefulRequirements = "ApplicantReportMetUsefulRequirements"
   ApplicantRestartedWithGenericLinkOnTimeout = "ApplicantRestartedWithGenericLinkOnTimeout"

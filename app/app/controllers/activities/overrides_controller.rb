@@ -74,6 +74,14 @@ class Activities::OverridesController < Activities::BaseController
     return @invitation.activity_flows.find_by(replaced_flow_id: confirmed_id) unless active
 
     active.destroy!
+
+    event_logger.track(TrackEvent::ApplicantReplacedActivityFlow, request, {
+      replaced_flow_id: active.id,
+      invitation_id: @invitation.id,
+      client_agency_id: @invitation.client_agency_id,
+      time: Time.now.to_i
+    })
+
     replacement = create_invited_flow(@invitation)
     replacement.update!(replaced_flow_id: active.id)
     replacement
