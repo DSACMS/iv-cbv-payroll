@@ -150,6 +150,7 @@ ignore_missing:
     - "shared.credit_hours*"
     - "activities.*"
     - "activities.help.show.go_back"
+    - "activities.stale_tabs.show.title"
     - "pages.activity_flow_timeout.*"
     - "cbv.*.activity_flow.*" # ActivityFlow copy overrides in controllers/views from CBV flow
     - "activerecord.errors.models.work_program_activity.*"
@@ -169,6 +170,8 @@ ignore_missing:
     - "shared.footer.partners_label"
     - "shared.footer.partnership"
     - "shared.subheader_agency_text"
+    - "shared.agency_portal_name.*"
+    - "shared.agency_portal_url.*"
     - "households.*"
     - "shared.edit_month"
     - "time.formats.default"
@@ -208,6 +211,7 @@ ignore_unused:
     - "components.enrollment_term_table_component.*"
     - "launcher.advanced.duplicate_enrollments.*"
     - "shared.languages.*"
+    - "shared.agency_portal.*"
     - "api.v2.*"
 
 csv:

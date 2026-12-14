@@ -46,7 +46,7 @@ class Activities::BaseController < FlowController
     return if expected_flow_id.to_i == @flow.id
     return if @flow.respond_to?(:replaced_flow_id) && expected_flow_id.to_i == @flow.replaced_flow_id
 
-    redirect_to activities_flow_stale_tab_path
+    redirect_to activities_flow_stale_tab_path(client_agency_id: @flow.cbv_applicant.client_agency_id)
   end
 
   def active_session_report(scope = ActivityFlow.incomplete)

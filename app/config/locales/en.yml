@@ -747,8 +747,13 @@ en:
       month_indicator: 'Month %{current} of %{total}:'
     stale_tabs:
       show:
-        title: This tab is out of date
-        body: This browser tab no longer matches your current session. Start over to continue.
+        action_button: Return to state website
+        description: Your report wasn't submitted. If you're done reporting, you can close this tab.
+        footer_description: You can start again from %{portal_name}.
+        footer_heading: Need to start a new Emmy report?
+        heading: This reporting session is no longer active
+        named_description: "%{name}'s report wasn't submitted. If you don't need to report for them, you can close this tab."
+        named_footer_heading: Need to start reporting for %{name}?
     submit:
       confirm: Share my report
       consent_label_html: 'Check this box to confirm: <ul class="margin-y-2"><li>The information provided by you is true and complete to the best of your knowledge.</li><li>You agree to inform the agency of any income not reflected in this report or any discrepancies found in the information gathered with this tool.</li><li>You understand that providing accurate and complete information is your responsibility, and any false or omitted information may have legal consequences.</li></ul> By sending this report, you authorize its use for income verification by authorized agency personnel.'
@@ -1706,6 +1711,20 @@ en:
       nh_dhhs: NH DHHS Bureau of Family Assistance
       research: Example Department of Health
       sandbox: Test Agency
+    agency_portal_name:
+      default: Your State Portal
+      accenture: Test Agency Portal
+      la_ldh: Louisiana Medicaid Portal
+      nh_dhhs: NH DHHS Portal
+      research: Example Department of Health Portal
+      sandbox: Test Agency Portal
+    agency_portal_url:
+      default: "#"
+      accenture: https://www.example.com/contact
+      la_ldh: http://mymedicaid.la.gov
+      nh_dhhs: https://www.dhhs.nh.gov/
+      research: https://www.example.com/contact
+      sandbox: https://www.example.com/contact
     app_name:
       default: TAApp
     banner:

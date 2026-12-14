@@ -11,7 +11,7 @@
   </head>
   <body data-controller="stale-tab"
         data-stale-tab-flow-id-value="<%= @flow&.id if activity_flow? %>"
-        data-stale-tab-stale-tab-path-value="<%= activities_flow_stale_tab_path %>"
+        data-stale-tab-stale-tab-path-value="<%= activities_flow_stale_tab_path(client_agency_id: @flow&.cbv_applicant&.client_agency_id) if activity_flow? %>"
         data-stale-tab-force-sync-value="<%= flash[:confirmed_override_flow_id].to_s == @flow&.id.to_s %>"
         data-stale-tab-clear-value="<%= launcher_page? %>">
     <div id="root">

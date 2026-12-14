@@ -1,8 +1,10 @@
-<% content_for :title, t(".title") %>
-
-<h1>
-  <%= t(".title") %>
-</h1>
-<p>
-  <%= t(".body") %>
-</p>
+<div class="activity-override measure-5">
+  <%= render LinkOffComponent.new %>
+  <h1 class="margin-top-2"><%= t(".heading") %></h1>
+  <p><%= @name ? t(".named_description", name: @name) : t(".description") %></p>
+  <div class="divider margin-y-5" aria-hidden="true"></div>
+  <h2><%= @name ? t(".named_footer_heading", name: @name) : t(".footer_heading") %></h2>
+  <p><%= t(".footer_description", portal_name: agency_translation("shared.agency_portal_name")) %></p>
+  <%= link_to t(".action_button"), agency_translation("shared.agency_portal_url"),
+      class: "usa-button margin-top-2" %>
+</div>
