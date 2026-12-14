@@ -4,9 +4,11 @@ const STORAGE_KEY = "emmyActiveFlowId"
 const CHANNEL_NAME = "emmy-stale-tab"
 
 export default class extends Controller {
-  static values = { flowId: String, staleTabPath: String, forceSync: Boolean }
+  static values = { flowId: String, staleTabPath: String, forceSync: Boolean, clear: Boolean }
 
   connect() {
+    if (this.clearValue) localStorage.removeItem(STORAGE_KEY)
+
     if (!this.flowIdValue) return
 
     this.channel = new BroadcastChannel(CHANNEL_NAME)

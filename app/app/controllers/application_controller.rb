@@ -5,7 +5,8 @@ class ApplicationController < ActionController::Base
 
   helper :view
   helper_method :alert_enabled?, :current_agency, :show_menu?, :pilot_ended?, :get_site_alert_title, :get_site_alert_body, :activity_flow?, :session_timeout_enabled?, :session_timeout_duration, :internal_environment?, :nsc_disabled?, :show_activity_reporting_banner?
-  helper_method :advanced_launcher_page?
+  helper_method :advanced_launcher_page?, :launcher_page?
+
   around_action :switch_locale
   before_action :redirect_if_maintenance_mode, :add_newrelic_metadata, :set_device_id_cookie
   after_action :apply_iframe_embedding
@@ -92,6 +93,10 @@ class ApplicationController < ActionController::Base
 
   def advanced_launcher_page?
     controller_path == "launcher" && action_name == "advanced"
+  end
+
+  def launcher_page?
+    controller_path == "launcher"
   end
 
   def current_agency
