@@ -4,6 +4,11 @@
 /*
  * Document uploads
  */
+.document-uploads__label {
+  @include u-font("heading", 10);
+  line-height: line-height("heading", 2);
+  margin-bottom: units(2);
+}
 .document-uploads {
   margin-bottom: units(4);
   margin-top: units(4);

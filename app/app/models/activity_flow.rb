@@ -114,11 +114,7 @@ class ActivityFlow < Flow
     verification_range = activity_flow_invitation&.verification_range
     return if verification_range == "last_complete_month"
 
-    if verification_range == "last_12_complete_months" || renewal_reporting_window?
-      I18n.t("activities.hub.months_required_any", count: required_month_count)
-    else
-      required_month_count.to_s
-    end
+    I18n.t("activities.hub.months_required_any", count: required_month_count)
   end
 
   def any_activities_added?

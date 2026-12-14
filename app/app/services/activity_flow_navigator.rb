@@ -17,6 +17,8 @@ class ActivityFlowNavigator
     when "activities/income/employer_searches"
       activities_flow_income_synchronizations_path
     when "activities/income/synchronizations"
+      activities_flow_income_employment_selection_path
+    when "activities/income/employment_selections"
       activities_flow_income_payment_details_path
     when "activities/income/payment_details", "activities/employment"
       after_income_path
@@ -37,6 +39,8 @@ class ActivityFlowNavigator
       activities_flow_income_employer_search_path(**params)
     when :synchronizations
       activities_flow_income_synchronizations_path(**params)
+    when :employment_selection
+      activities_flow_income_employment_selection_path(**params)
     when :payment_details
       activities_flow_income_payment_details_path(**params)
     when :synchronization_failures

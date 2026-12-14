@@ -5,6 +5,10 @@ class ClientAgency::ReportFields
     []
   end
 
+  def self.agency_rendered_applicant_attributes
+    []
+  end
+
   def self.applicant_fields_for(cbv_flow)
     [
       [ additional_jobs_to_report_string(cbv_flow), format_boolean(cbv_flow.has_other_jobs) ]

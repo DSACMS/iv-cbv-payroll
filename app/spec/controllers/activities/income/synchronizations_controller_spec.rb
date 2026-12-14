@@ -172,13 +172,13 @@ RSpec.describe Activities::Income::SynchronizationsController do
       context "when synchronization completes" do
         let(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, created_at: 10.minutes.ago) }
 
-        it "still redirects to payment details on initial load and polling" do
+        it "still redirects to employment selection on initial load and polling" do
           get :show, params: params
           expect(response).to have_http_status(:redirect)
-          expect(response.location).to include("payment_details")
+          expect(response.location).to include("employment_selection")
 
           patch :update, params: params
-          expect(response.body).to include('action="redirect"', "payment_details")
+          expect(response.body).to include('action="redirect"', "employment_selection")
         end
       end
 

@@ -62,9 +62,6 @@ describe("DocumentUploadController", () => {
         data-document-upload-presign-url-value="/activities/presigned_uploads"
         data-document-upload-max-file-size-value="${MAX_FILE_SIZE}"
         data-document-upload-allowed-types-value="application/pdf,image/png,image/jpeg,image/bmp,image/tiff"
-        data-document-upload-heading-template-value="Uploaded documents (%{count})"
-        data-document-upload-remove-label-value="Remove file"
-        data-document-upload-icon-href-value="/assets/sprite.svg#file_present"
         data-document-upload-error-empty-value="${EMPTY}"
         data-document-upload-error-too-large-value="${TOO_LARGE}"
         data-document-upload-error-unsupported-type-value="${UNSUPPORTED}"
@@ -73,8 +70,11 @@ describe("DocumentUploadController", () => {
       >
         <div hidden data-document-upload-target="signedIds"></div>
         <div class="document-uploads" hidden data-document-upload-target="listSection">
-          <h2 data-document-upload-target="listHeading"></h2>
+          <h2 data-document-upload-target="listHeading" data-heading-template="Uploaded documents (%{count})"></h2>
           <ul data-document-upload-target="list"></ul>
+          <template data-document-upload-target="itemTemplate">
+            <li><span class="document-uploads__filename"></span><button type="button" data-action="document-upload#remove">Remove file</button></li>
+          </template>
         </div>
         <input type="file" multiple
                data-document-upload-target="input"
@@ -108,7 +108,8 @@ describe("DocumentUploadController", () => {
     )
   const listItems = () => document.querySelectorAll("[data-document-upload-target=list] li")
   const submitButton = () => document.querySelector("input[type=submit]")
-  const scanningStatus = () => document.querySelector("[data-document-upload-target=scanningStatus]")
+  const scanningStatus = () =>
+    document.querySelector("[data-document-upload-target=scanningStatus]")
 
   describe("empty upload confirmation", () => {
     let controller
@@ -268,7 +269,8 @@ describe("DocumentUploadController", () => {
     expect(scanningStatus().hidden).toBe(true)
 
     const form = document.querySelector("form")
-    form.dataset.documentUploadScanStatusPathValue = "/api/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
+    form.dataset.documentUploadScanStatusPathValue =
+      "/api/document_scan_statuses/SIGNED_ID_PLACEHOLDER"
     form.dataset.documentUploadScanPollIntervalValue = "10"
     form.dataset.documentUploadScanTimeoutValue = "5000"
 
@@ -526,7 +528,9 @@ describe("DocumentUploadController", () => {
     expect(input.value).toBe("")
   })
 
-  it("shows a count that tracks the uploaded files", async () => {
+  it("updates the combined count when a saved file is removed and keeps new uploads", async () => {
+    document.querySelector("[data-document-upload-target=list]").innerHTML =
+      '<li data-document-upload-target="savedItem">saved.pdf</li>'
     fetch
       .mockResolvedValueOnce(
         jsonResponse({
@@ -547,7 +551,13 @@ describe("DocumentUploadController", () => {
     const section = document.querySelector("[data-document-upload-target=listSection]")
 
     expect(section.hidden).toBe(false)
+    expect(heading.textContent).toBe("Uploaded documents (3)")
+
+    listItems()[0].remove()
+    await flush()
+
     expect(heading.textContent).toBe("Uploaded documents (2)")
+    expect(signedIdValues()).toEqual(["signed-id-1", "signed-id-2"])
   })
 
   it("drops the signed ID when an uploaded file is removed", async () => {
@@ -559,8 +569,8 @@ describe("DocumentUploadController", () => {
 
     await selectFiles(buildFile("verification.pdf", "application/pdf", 1024))
 
-    const removeLink = document.querySelector(".document-uploads__remove-link")
-    expect(removeLink.classList).toContain("margin-0")
+    const removeLink = listItems()[0].querySelector("button")
+    expect(removeLink.getAttribute("aria-label")).toBe("Remove file verification.pdf")
     removeLink.click()
 
     expect(signedIdValues()).toEqual([])
@@ -579,7 +589,7 @@ describe("DocumentUploadController", () => {
     fetch
       .mockResolvedValueOnce(
         jsonResponse({ uploads: [presignedUploadFor("verification.pdf", "signed-id-1")] })
-    )
+      )
       .mockResolvedValueOnce({ ok: true, status: 204 })
       .mockResolvedValue(jsonResponse({ status: "pending", error: null }))
 

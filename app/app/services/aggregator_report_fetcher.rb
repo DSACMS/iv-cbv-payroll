@@ -75,7 +75,7 @@ class AggregatorReportFetcher
 
   def filter_payroll_accounts(aggregator)
     @cbv_flow.payroll_accounts.filter do |payroll_account|
-      payroll_account.type == aggregator && payroll_account.sync_succeeded?
+      payroll_account.type == aggregator && (payroll_account.sync_succeeded? || payroll_account.sync_in_progress?)
     end
   end
 

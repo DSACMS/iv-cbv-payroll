@@ -38,21 +38,13 @@ module DocumentUploadable
     nil
   end
 
-  # Override this method to give different suggested document types in
-  # the "Suggested documents" accordion.
+  # Override to suggest supporting documents for this activity.
   def document_upload_suggestion_text
     "activities.document_uploads.new.suggestion_text_html"
   end
 
-  # Override this method to change the "Suggested documents" accordion title.
-  def document_upload_suggestion_title_i18n_key
-    "activities.document_uploads.new.suggestion_title"
-  end
-
-  # Override when an activity should use a different title key.
-  # Default is "Upload supporting documents for %{name}".
   def document_upload_title_i18n_key
-    "activities.document_uploads.new.title"
+    document_upload_object_title.present? ? "activities.document_uploads.new.title" : "activities.document_uploads.new.title_generic"
   end
 
   # Required!

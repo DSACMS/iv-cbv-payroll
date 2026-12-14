@@ -72,8 +72,8 @@ RSpec.describe Activities::SuccessController, type: :controller do
       let(:rendered) { Capybara.string(response.body) }
 
       context "with community engagement" do
-        let(:renewal_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_website: agency_config.agency_contact_website) }
-        let(:agency_website_link_text) { Capybara.string(renewal_instructions).find("a").text }
+        let(:head_of_household_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_website: agency_config.agency_contact_website) }
+        let(:agency_website_link_text) { Capybara.string(head_of_household_instructions).find("a").text }
 
         before { get :show }
 
@@ -107,9 +107,9 @@ RSpec.describe Activities::SuccessController, type: :controller do
           expect(download_link[:rel]).to eq("noopener noreferrer")
         end
 
-        it "shows renewal instructions with the agency website" do
+        it "shows head of household instructions with the agency website" do
           expect(rendered).to have_selector("h3", text: I18n.t("activities.success.show.head_of_household_title"))
-          expect(rendered).to have_selector("p", text: Capybara.string(renewal_instructions).text, exact_text: true, normalize_ws: true)
+          expect(rendered).to have_selector("p", text: Capybara.string(head_of_household_instructions).text, exact_text: true, normalize_ws: true)
           expect(rendered).to have_link(agency_website_link_text, href: agency_config.agency_contact_website)
         end
 
@@ -147,6 +147,8 @@ RSpec.describe Activities::SuccessController, type: :controller do
       context "with employment-focused work" do
         let(:employment_focused) { true }
         let(:compensation_type) { :paid }
+        let(:head_of_household_instructions) { I18n.t("activities.success.show.head_of_household_description_html", agency_website: agency_config.agency_contact_website) }
+        let(:agency_website_link_text) { Capybara.string(head_of_household_instructions).find("a").text }
 
         before do
           create(:employment_activity, activity_flow: activity_flow, compensation_type: compensation_type)
@@ -161,8 +163,17 @@ RSpec.describe Activities::SuccessController, type: :controller do
         it "shows the employment next steps" do
           expect(rendered).to have_selector("p", text: I18n.t("activities.success.show.employment_focused.whats_next.subheading", agency_name: agency_name), exact_text: true, normalize_ws: true)
           expect(rendered).to have_selector("h3", text: I18n.t("activities.success.show.employment_focused.whats_next.download_your_report.heading"))
-          expect(rendered).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.subheading"))
           expect(rendered).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.household_member.subheading", agency_name: agency_name))
+        end
+
+        it "shows the same head of household instructions as community engagement" do
+          expect(rendered).to have_selector("h3", text: I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.heading"))
+          expect(rendered).to have_selector("p", text: Capybara.string(head_of_household_instructions).text, exact_text: true, normalize_ws: true)
+          expect(rendered).to have_link(agency_website_link_text, href: agency_config.agency_contact_website)
+        end
+
+        it "does not mention a renewal" do
+          expect(rendered).to have_no_text(/renewal/i)
         end
 
         it "opens the outlined report download in a new tab" do
@@ -177,10 +188,10 @@ RSpec.describe Activities::SuccessController, type: :controller do
         context "with in-kind work" do
           let(:compensation_type) { :unpaid_or_in_kind }
 
-          it "shows the employment heading and renewal instructions" do
+          it "shows the employment heading and head of household instructions" do
             expect(rendered).to have_selector("h1", text: I18n.t("activities.success.show.employment_focused.title", agency_name: agency_name))
             expect(rendered).to have_text(I18n.t("activities.success.show.subheading"))
-            expect(rendered).to have_text(I18n.t("activities.success.show.employment_focused.whats_next.head_of_household.subheading"))
+            expect(rendered).to have_selector("p", text: Capybara.string(head_of_household_instructions).text, exact_text: true, normalize_ws: true)
           end
         end
       end

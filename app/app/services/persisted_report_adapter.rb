@@ -26,7 +26,7 @@ class PersistedReportAdapter
           compensation_amount: source[:compensation_amount],
           compensation_unit: source[:compensation_unit]
         ),
-        employment_id_filter: source[:employer_id],
+        employment_id_filter: source[:employment_id],
         identity: nil,
         employment: Employment.new(
           employer_name: source[:employer_name],
@@ -42,14 +42,19 @@ class PersistedReportAdapter
   end
 
   def summarize_by_month(from_date: nil, to_date: nil)
-    @monthly_data.transform_values do |months|
-      months
-        # A month only has real activity if it has paychecks (w2) or gig
-        # hours (gig) — paychecks_count alone misses gig-only accounts,
-        # since gig workers never have paychecks.
-        .select { |_month, summary| summary[:paychecks_count].to_i > 0 || summary[:total_gig_hours].to_f > 0 }
-        .sort_by { |month, _summary| month }.reverse.to_h
-        .transform_values { |summary| build_month_summary(summary) }
+    @monthly_data.each_with_object({}) do |(account_id, employments), result|
+      employments.each do |employment_id, months|
+        report_key = if employments.size > 1
+                       "#{account_id}_#{employment_id}"
+                     else
+                       account_id
+                     end
+
+        result[report_key] = months
+                             .select { |_month, summary| summary[:paychecks_count].to_i > 0 || summary[:total_gig_hours].to_f > 0 }
+                             .sort_by { |month, _summary| month }.reverse.to_h
+                             .transform_values { |summary| build_month_summary(summary) }
+      end
     end
   end
 

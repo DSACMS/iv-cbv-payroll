@@ -9,70 +9,92 @@
   <% end %>
 <% end %>
 
-<% header = employer_name ? t(".header", employer_name: employer_name) : t(".header_no_employer_name") %>
+<% @payroll_account_reports.each_with_index do |payroll_account_report, index| %>
+  <% is_w2_worker = payroll_account_report.employment.employment_type == :w2 %>
+  <% emp_name = employer_name(payroll_account_report) %>
+  <% header = emp_name ? t(".header", employer_name: emp_name) : t(".header_no_employer_name") %>
+  <% total_jobs = @payroll_account_reports.size %>
 
-<% content_for :title, header %>
-<h1>
-  <%= header %>
-</h1>
+  <% if index == 0 %>
+    <% content_for :title, header %>
+    <% if total_jobs > 1 %>
+      <div class="usa-label font-heading-lg text-bold text-primary"><%= t(".job_count", current: index + 1, total: total_jobs) %></div>
+    <% end %>
+    <h1 class="margin-top-2">
+      <%= header %>
+    </h1>
 
-<% reporting_window_range = @flow.reporting_window_range %>
-<% reporting_window_start_month = l(reporting_window_range.begin, format: :month_year) %>
-<% reporting_window_end_month = l(reporting_window_range.end, format: :month_year) %>
-<% subheader_key = @flow.reporting_months.one? ? ".subheader_single_month_html" : ".subheader_html" %>
-<% subheader_key = ".employment_focused#{subheader_key}" if @flow.employment_focused? %>
-<%# i18n-tasks-use t('activities.income.payment_details.show.subheader_html') %>
-<%# i18n-tasks-use t('activities.income.payment_details.show.subheader_single_month_html') %>
-<%# i18n-tasks-use t('activities.income.payment_details.show.employment_focused.subheader_html') %>
-<%# i18n-tasks-use t('activities.income.payment_details.show.employment_focused.subheader_single_month_html') %>
+    <% reporting_window_range = @flow.reporting_window_range %>
+    <% reporting_window_start_month = l(reporting_window_range.begin, format: :month_year) %>
+    <% reporting_window_end_month = l(reporting_window_range.end, format: :month_year) %>
+    <% subheader_key = @flow.reporting_months.one? ? ".subheader_single_month_html" : ".subheader_html" %>
+    <% subheader_key = ".employment_focused#{subheader_key}" if @flow.employment_focused? %>
+    <%# i18n-tasks-use t('activities.income.payment_details.show.subheader_html') %>
+    <%# i18n-tasks-use t('activities.income.payment_details.show.subheader_single_month_html') %>
+    <%# i18n-tasks-use t('activities.income.payment_details.show.employment_focused.subheader_html') %>
+    <%# i18n-tasks-use t('activities.income.payment_details.show.employment_focused.subheader_single_month_html') %>
 
-<%= t(subheader_key,
-      month: reporting_window_start_month,
-      start_month: reporting_window_start_month,
-      end_month: reporting_window_end_month,
-      agency_acronym: agency_translation("shared.agency_acronym"),
-    ) %>
-
-<% if @flow.employment_focused? %>
-  <%= render Report::EmploymentFocusedPaymentDetailsComponent.new(@aggregator_report, @payroll_account, is_w2_worker: @is_w2_worker) %>
-<% else %>
-  <%= render(Report::EmploymentDetailsTableComponent.new(
-    @aggregator_report,
-    @payroll_account,
-    show_income: @is_w2_worker,
-    activity_flow_labels: true
-  )) %>
-
-  <% if @is_w2_worker %>
-    <% if @payroll_account_report.paystubs.any? %>
-      <%= render(Report::W2MonthlySummaryTableComponent.new(
-        @aggregator_report,
-        @payroll_account,
-        activity_flow_labels: true
-      )) %>
-    <% else %>
-      <%= render Uswds::Alert.new(type: :info, heading: t(".none_found"), class: "margin-top-5") do %>
-        <%= t(".none_found_description",
+    <%= t(subheader_key,
+          month: reporting_window_start_month,
           start_month: reporting_window_start_month,
           end_month: reporting_window_end_month,
+          agency_acronym: agency_translation("shared.agency_acronym"),
         ) %>
-      <% end %>
-    <% end %>
-    <%= render(Report::PaymentsDeductionsMonthlySummaryComponent.new(
-      @aggregator_report,
-      @payroll_account,
-      is_w2_worker: @is_w2_worker,
-      pay_frequency_text: pay_frequency,
-      activity_flow_labels: true
-    )) %>
   <% else %>
-    <%= render(Report::GigMonthlySummaryTableComponent.new(
-      @aggregator_report,
-      @payroll_account,
-      activity_flow_labels: true
-    )) %>
+    <hr class="margin-y-5">
+    <% if total_jobs > 1 %>
+      <div class="usa-label font-heading-lg text-bold text-primary"><%= t(".job_count", current: index + 1, total: total_jobs) %></div>
+    <% end %>
+    <h2 class="margin-top-2"><%= header %></h2>
   <% end %>
 
+  <% if @flow.employment_focused? %>
+    <%= render Report::EmploymentFocusedPaymentDetailsComponent.new(@aggregator_report, @payroll_account, is_w2_worker: is_w2_worker, employment_id_filter: payroll_account_report.employment_id_filter) %>
+  <% else %>
+    <%= render(Report::EmploymentDetailsTableComponent.new(
+      @aggregator_report,
+      @payroll_account,
+      show_income: is_w2_worker,
+      activity_flow_labels: true,
+      employment_id_filter: payroll_account_report.employment_id_filter
+    )) %>
+
+    <% if is_w2_worker %>
+      <% if payroll_account_report.paystubs.any? %>
+        <%= render(Report::W2MonthlySummaryTableComponent.new(
+          @aggregator_report,
+          @payroll_account,
+          activity_flow_labels: true,
+          employment_id_filter: payroll_account_report.employment_id_filter
+        )) %>
+      <% else %>
+        <% reporting_window_range ||= @flow.reporting_window_range %>
+        <% reporting_window_start_month ||= l(reporting_window_range.begin, format: :month_year) %>
+        <% reporting_window_end_month ||= l(reporting_window_range.end, format: :month_year) %>
+        <%= render Uswds::Alert.new(type: :info, heading: t(".none_found"), class: "margin-top-5") do %>
+          <%= t(".none_found_description",
+            start_month: reporting_window_start_month,
+            end_month: reporting_window_end_month,
+          ) %>
+        <% end %>
+      <% end %>
+      <%= render(Report::PaymentsDeductionsMonthlySummaryComponent.new(
+        @aggregator_report,
+        @payroll_account,
+        is_w2_worker: is_w2_worker,
+        pay_frequency_text: pay_frequency(payroll_account_report),
+        activity_flow_labels: true,
+        employment_id_filter: payroll_account_report.employment_id_filter
+      )) %>
+    <% else %>
+      <%= render(Report::GigMonthlySummaryTableComponent.new(
+        @aggregator_report,
+        @payroll_account,
+        activity_flow_labels: true,
+        employment_id_filter: payroll_account_report.employment_id_filter
+      )) %>
+    <% end %>
+  <% end %>
 <% end %>
 
 <div class="usa-form-group margin-top-5">

@@ -17,6 +17,7 @@
   <strong><%= t("activities.hub.empty_state_reporting_period_label") %></strong>
   <%= @flow.reporting_window_display %>
 </p>
+<%= render "activities/months_required", flow: @flow %>
 <p><%= @flow.employment_focused? ? t(".employment_focused.description") : t(".description") %></p>
 
 <% if flash[:add_work_method_error].present? %>

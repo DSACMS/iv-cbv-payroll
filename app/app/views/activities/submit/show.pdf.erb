@@ -91,11 +91,11 @@
     <section class="margin-top-4">
       <% @report.employment_entries.each_with_index do |entry, index| %>
         <% if entry.payroll? %>
-          <% employment = @report.employment_summary_for(entry.record) %>
+          <% employment = @report.employment_summary_for(entry) %>
           <% employer_name = employment[:employer_name].presence || not_provided %>
           <% employment_type = (employment[:employment_type] || "w2").to_sym %>
           <% if employment_type == :gig %>
-            <% monthly_summaries = @report.monthly_income_summaries_for(entry.record) %>
+            <% monthly_summaries = @report.monthly_income_summaries_for(entry) %>
             <% show_mileage = monthly_summaries.any? { |_month, summary| summary[:total_mileage].to_f.positive? } %>
             <% columns = [
               t("activities.summary.employment.month"),
@@ -127,7 +127,7 @@
               t("activities.submit.pdf.number_of_paychecks"),
               t("activities.submit.pdf.total_hours_worked")
             ] %>
-            <% rows = @report.monthly_income_summaries_for(entry.record).map do |month, summary|
+            <% rows = @report.monthly_income_summaries_for(entry).map do |month, summary|
               [
                 l(month, format: :month_year),
                 format_money(summary[:accrued_gross_earnings]),
@@ -319,9 +319,9 @@
     <section class="margin-top-4">
       <% @report.employment_entries.each_with_index do |entry, index| %>
         <% if entry.payroll? %>
-          <% employment = @report.employment_summary_for(entry.record) %>
+          <% employment = @report.employment_summary_for(entry) %>
           <% employment_type = (employment[:employment_type] || "w2").to_sym %>
-          <% payroll_details = @report.payroll_details_for(entry.record) %>
+          <% payroll_details = @report.payroll_details_for(entry) %>
           <% employer_name = employment[:employer_name].presence || not_provided %>
           <% details = [
             [ t("activities.summary.employment.address"), employment[:employer_address] ],

@@ -1,11 +1,13 @@
 <% content_for :title, t(".header") %>
 
 <h1><%= t(".header") %></h1>
-<% @employment_payroll_accounts.each_with_index do |job, index| %>
-    <% account_report = @persisted_report&.find_account_report(job.aggregator_account_id) %>
-    <% if account_report.present? %>
+<% job_index = 0 %>
+<% @employment_payroll_accounts.each do |job| %>
+    <% account_reports = @persisted_report&.find_account_reports(job.aggregator_account_id) || [] %>
+    <% account_reports.each do |account_report| %>
+        <% job_index += 1 %>
         <% employment_details = t(".employment_details") %>
-        <h2><%= t(".employment_header", count: index + 1, employer_name: account_report.employment.employer_name) %></h2>
+        <h2><%= t(".employment_header", count: job_index, employer_name: account_report.employment.employer_name) %></h2>
         <h3><%= employment_details %></h3>
         <%= render(TableComponent.new(caption: employment_details)) do |table| %>
             <%= table.with_header_cell(scope: "col") { employment_details } %>
@@ -22,13 +24,15 @@
             <%= render(Report::W2MonthlySummaryTableComponent.new(
                 @persisted_report,
                 job,
-                activity_flow_labels: true
+                activity_flow_labels: true,
+                employment_id_filter: account_report.employment_id_filter
                 )) %>
         <% else %>
             <%= render(Report::GigMonthlySummaryTableComponent.new(
                 @persisted_report,
                 job,
-                activity_flow_labels: true
+                activity_flow_labels: true,
+                employment_id_filter: account_report.employment_id_filter
                 )) %>
         <% end %>
 
@@ -38,9 +42,10 @@
         <% end %>
     <% end %>
 <% end %>
-<% @employment_activities.each_with_index do |activity, index| %>
+<% @employment_activities.each do |activity| %>
+    <% job_index += 1 %>
     <% hours_and_income = t(".hours_and_income") %>
-    <h2><%= t(".employment_header", count: @employment_payroll_accounts.size + index + 1, employer_name: activity.employer_name) %></h2>
+    <h2><%= t(".employment_header", count: job_index, employer_name: activity.employer_name) %></h2>
     <h3><%= t(".employer_information") %></h3>
     <%= render(ContactInfoReviewTableComponent.new(
           field_header: t(".employer_information"),
@@ -76,18 +81,20 @@
         <% end %>
     <% end %>
 
-    <% if activity.document_uploads.any? %>
-        <%= render DocumentUploadsComponent.new(
-            documents: activity.document_uploads.map do |attachment|
-              {
-                  filename: attachment.filename.to_s,
-                  remove_path: activities_flow_income_employment_document_upload_path(employment_id: activity, id: attachment)
-              }
-            end,
-            show_remove_file: true,
-            previously_uploaded: true
-        ) %>
-    <% end %>
+    <div id="previous-uploads-<%= activity.id %>">
+      <% if activity.document_uploads.any? %>
+          <%= render DocumentUploadsComponent.new(
+              documents: activity.document_uploads.map do |attachment|
+                {
+                    filename: attachment.filename.to_s,
+                    remove_path: activities_flow_income_employment_document_upload_path(employment_id: activity, id: attachment)
+                }
+              end,
+              show_remove_file: true,
+              previously_uploaded: true
+          ) %>
+      <% end %>
+    </div>
 
     <% if activity.additional_comments.present? %>
         <h2><%= t(".additional_comments") %></h2>

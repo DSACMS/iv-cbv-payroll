@@ -9,7 +9,7 @@ class ActivityPdfReport
     total_w2_hours: 0
   }.freeze
 
-  EmploymentEntry = Struct.new(:source, :record, keyword_init: true) do
+  EmploymentEntry = Struct.new(:source, :record, :employment_id, keyword_init: true) do
     def payroll?
       source == :payroll
     end
@@ -40,7 +40,19 @@ class ActivityPdfReport
 
   def employment_entries
     @employment_entries ||= (
-      payroll_accounts.map { |account| EmploymentEntry.new(source: :payroll, record: account) } +
+      payroll_accounts.flat_map do |account|
+        employment_summaries = flow.activity_flow_employment_summaries.where(payroll_account: account)
+        selected_summaries = employment_summaries.where(selected: true)
+        summaries = selected_summaries.any? ? selected_summaries : employment_summaries
+
+        if summaries.any?
+          summaries.map do |summary|
+            EmploymentEntry.new(source: :payroll, record: account, employment_id: summary.employment_id)
+          end
+        else
+          [ EmploymentEntry.new(source: :payroll, record: account) ]
+        end
+      end +
       employment_activities.map { |activity| EmploymentEntry.new(source: :self_attested, record: activity) }
     ).sort_by { |entry| entry.record.created_at }
   end
@@ -91,30 +103,52 @@ class ActivityPdfReport
     types
   end
 
-  def employment_summary_for(payroll_account)
-    employment_summaries.fetch(payroll_account.aggregator_account_id, {})
+  def employment_summary_for(entry)
+    account_id = entry.record.aggregator_account_id
+    summaries = employment_summaries.fetch(account_id, [])
+
+    if entry.employment_id.present?
+      Array.wrap(summaries).find { |s| s[:employment_id] == entry.employment_id } || {}
+    else
+      Array.wrap(summaries).first || {}
+    end
   end
 
-  def monthly_income_summaries_for(payroll_account)
-    summaries = monthly_income_summaries.fetch(payroll_account.aggregator_account_id, {})
+  def monthly_income_summaries_for(entry)
+    payroll_account = entry.is_a?(EmploymentEntry) ? entry.record : entry
+    account_id = payroll_account.aggregator_account_id
+    summaries_by_account = monthly_income_summaries.fetch(account_id, {})
+
+    summaries = if entry.is_a?(EmploymentEntry) && entry.employment_id.present?
+                  summaries_by_account[entry.employment_id] || {}
+                elsif entry.is_a?(PayrollAccount) && entry.type == "pinwheel"
+                  summaries_by_account[nil] || {}
+                elsif entry.is_a?(PayrollAccount) && entry.type == "argyle"
+                  # Argyle accounts shouldn't reach this condition--let's raise and monitor just in case during the transition something funny happens
+                  raise "Argyle account #{account_id} has no employment ID"
+                else
+                  summaries_by_account
+                end
 
     flow.reporting_months.map do |month|
       [ month.beginning_of_month, summaries.fetch(month.strftime("%Y-%m"), EMPTY_INCOME_SUMMARY) ]
     end
   end
 
-  def payroll_details_for(payroll_account)
+  def payroll_details_for(entry)
+    payroll_account = entry.record
     @payroll_details ||= {}
-    return @payroll_details[payroll_account.id] if @payroll_details.key?(payroll_account.id)
+    cache_key = "#{payroll_account.id}_#{entry.employment_id}"
+    return @payroll_details[cache_key] if @payroll_details.key?(cache_key)
 
     report = detailed_income_report
     account_id = payroll_account.aggregator_account_id
-    has_employment = report.has_fetched? && report.employments.any? do |employment|
-      employment.account_id == account_id
+    details = report.find_account_reports(account_id).find do |ar|
+      entry.employment_id.nil? || ar.employment_id_filter == entry.employment_id
     end
-    details = report.find_account_report(account_id) if has_employment
+
     details.paystubs = details.paystubs.select { |paystub| paystub_in_reporting_window?(paystub) } if details
-    @payroll_details[payroll_account.id] = details
+    @payroll_details[cache_key] = details
   end
 
   def activity_month_records(records, months: flow.reporting_months)
@@ -170,7 +204,7 @@ class ActivityPdfReport
   end
 
   def payroll_accounts
-    @payroll_accounts ||= flow.payroll_accounts.published.where(synchronization_status: :succeeded)
+    @payroll_accounts ||= flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? || pa.sync_in_progress? }
   end
 
   def employment_activities

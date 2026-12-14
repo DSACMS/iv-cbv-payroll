@@ -79,6 +79,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
           create(:activity_flow_monthly_summary,
             activity_flow: flow,
             payroll_account: payroll_account,
+            employment_id: "emp-1",
             month: month.beginning_of_month,
             total_w2_hours: 40.0,
             accrued_gross_earnings_cents: 100_00)
@@ -92,7 +93,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
 
         expect(result.keys).to eq([ "acct-1" ])
         month_key = flow.reporting_months.first.strftime("%Y-%m")
-        expect(result["acct-1"][month_key]).to include(
+        expect(result["acct-1"]["emp-1"][month_key]).to include(
           total_w2_hours: 40.0,
           accrued_gross_earnings: 100_00
         )
@@ -139,7 +140,7 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
       it "falls back to fetching and returns the fetched data" do
         result = described_class.by_account_with_fallback(activity_flow: flow)
 
-        expect(result["acct-1"][month_key]).to include(
+        expect(result["acct-1"]["emp-1"][month_key]).to include(
           accrued_gross_earnings: 50_00
         )
       end
@@ -188,9 +189,9 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
         result = described_class.by_account_with_fallback(activity_flow: flow)
 
         [ "acct-1", "acct-2" ].each do |account_id|
-          expect(result[account_id].keys).to match_array(month_keys)
+          expect(result[account_id].keys).to eq([ "emp-1" ])
           month_keys.each do |month_key|
-            expect(result[account_id][month_key][:accrued_gross_earnings]).to be > 0
+            expect(result[account_id]["emp-1"][month_key][:accrued_gross_earnings]).to be > 0
           end
         end
       end
@@ -235,6 +236,40 @@ RSpec.describe ActivityFlowMonthlySummary, type: :model do
 
       it "returns an empty hash" do
         expect(described_class.by_account_with_fallback(activity_flow: flow)).to eq({})
+      end
+    end
+  end
+
+  describe ".load_complete_summary_data" do
+    let(:flow) { create(:activity_flow, reporting_window_months: 1) }
+    let(:month) { flow.reporting_months.first.beginning_of_month }
+
+    context "with two payroll accounts, one with employments, one without" do
+      let!(:account_with_emp) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1") }
+
+      before do
+        # Create a selected employment for only one account
+        create(:activity_flow_employment_summary,
+               activity_flow: flow,
+               payroll_account: account_with_emp,
+               employment_id: "emp-1",
+               selected: true)
+
+        # Create monthly summaries only for the account with employment
+        create(:activity_flow_monthly_summary,
+               activity_flow: flow,
+               payroll_account: account_with_emp,
+               employment_id: "emp-1",
+               month: month)
+
+        create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-2")
+      end
+
+      it "returns nil because data for the second account is missing" do
+        # This is the expected behavior. If it's buggy, it might return a non-nil hash
+        # because expected_count might only be (1 employment * 1 month) = 1.
+        # And we have 1 row.
+        expect(described_class.load_complete_summary_data(activity_flow: flow)).to be_nil
       end
     end
   end

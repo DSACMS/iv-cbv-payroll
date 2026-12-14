@@ -62,7 +62,7 @@ RSpec.describe Cbv::PaymentDetailsController do
             cbv_flow_id: cbv_flow.id,
             invitation_id: cbv_flow.cbv_flow_invitation_id,
             aggregator_account_id: payroll_account.id,
-            payments_length: 1,
+            employment_count: 1,
             has_employment_data: true,
             has_paystubs_data: true,
             has_income_data: true
@@ -127,12 +127,12 @@ RSpec.describe Cbv::PaymentDetailsController do
     end
 
     context "when report paystubs aren't present" do
-      it "tracks payments_length as 0" do
+      it "tracks employment_count as 1" do
         WebMock.remove_request_stub(paystubs_response)
         pinwheel_stub_request_end_user_no_paystubs_response
         allow(EventTrackingJob).to receive(:perform_later).with(TrackEvent::CbvPageView, anything, anything)
         expect(EventTrackingJob).to receive(:perform_later).with(TrackEvent::ApplicantViewedPaymentDetails, anything, hash_including(
-          payments_length: 0,
+          employment_count: 1,
         ))
 
         get :show, params: { user: { account_id: account_id } }

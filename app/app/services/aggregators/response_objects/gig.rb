@@ -8,6 +8,7 @@ GIG_FIELDS = %i[
   compensation_category
   compensation_amount
   mileage
+  employment_id
 ]
 
 module Aggregators::ResponseObjects
@@ -22,7 +23,8 @@ module Aggregators::ResponseObjects
         start_date: Aggregators::FormatMethods::Argyle.format_date(response_body["start_datetime"]),
         end_date: Aggregators::FormatMethods::Argyle.format_date(response_body["end_datetime"]),
         compensation_category: response_body["earning_type"],
-        compensation_amount: Aggregators::FormatMethods::Argyle.format_currency(response_body["income"]["pay"])
+        compensation_amount: Aggregators::FormatMethods::Argyle.format_currency(response_body["income"]["pay"]),
+        employment_id: response_body["employment"]
       )
     end
 
@@ -36,7 +38,8 @@ module Aggregators::ResponseObjects
         start_date: response_body["start_date"],
         end_date: response_body["end_date"],
         compensation_category: response_body["earnings"].first["category"],
-        compensation_amount: Aggregators::FormatMethods::Pinwheel.total_earnings_amount(response_body["earnings"])
+        compensation_amount: Aggregators::FormatMethods::Pinwheel.total_earnings_amount(response_body["earnings"]),
+        employment_id: nil
       )
     end
   end

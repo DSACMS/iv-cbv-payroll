@@ -46,7 +46,7 @@ RSpec.describe "timeout test", :js, type: :feature do
       click_link I18n.t("session_timeout.modal.end_button")
 
       verify_page(page, title: I18n.t("pages.activity_flow_timeout.header"))
-      expect(page).to have_content(I18n.t("pages.activity_flow_timeout.description"))
+      expect(page).to have_content(I18n.t("pages.activity_flow_timeout.description", agency_acronym: I18n.t("shared.agency_acronym.sandbox")))
       expect(page).to have_content(I18n.t("pages.activity_flow_timeout.summary_box.header"))
       expect(page).to have_content(I18n.t("pages.activity_flow_timeout.issues"))
     end

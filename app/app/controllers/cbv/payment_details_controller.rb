@@ -121,7 +121,7 @@ class Cbv::PaymentDetailsController < Cbv::BaseController
       client_agency_id: current_agency&.id,
       invitation_id: @flow.invitation_id,
       aggregator_account_id: @payroll_account.id,
-      payments_length: @payroll_account_report.paystubs&.length,
+      employment_count: 1,
       has_employment_data: has_employment_data?,
       has_paystubs_data: has_paystubs_data?,
       has_income_data: has_income_data?

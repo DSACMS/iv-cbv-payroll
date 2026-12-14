@@ -313,6 +313,44 @@ RSpec.describe Cbv::SubmitsController do
               expect(pdf_text).not_to include("SSN")
             end
           end
+
+          context "when rendering for a caseworker with a doc_id" do
+            let(:pdf_text) { extract_pdf_text(response) }
+
+            before do
+              cbv_flow.cbv_applicant.update!(doc_id: "34243")
+              get :show, format: :pdf, params: { is_caseworker: "true" }
+            end
+
+            it "does not show a humanized missing-translation label" do
+              expect(pdf_text).not_to include("Super One Html")
+            end
+
+            it "shows the doc_id once under the Doc ID label" do
+              expect(pdf_text.scan(I18n.t("cbv.submits.show.pdf.caseworker.doc_id")).size).to eq(1)
+            end
+
+            it "shows the doc_id value" do
+              expect(pdf_text).to include("34243")
+            end
+          end
+
+          context "when rendering for a client with a doc_id" do
+            let(:pdf_text) { extract_pdf_text(response) }
+
+            before do
+              cbv_flow.cbv_applicant.update!(doc_id: "34243")
+              get :show, format: :pdf
+            end
+
+            it "does not show a humanized missing-translation label" do
+              expect(pdf_text).not_to include("Super One Html")
+            end
+
+            it "does not show the doc_id value" do
+              expect(pdf_text).not_to include("34243")
+            end
+          end
         end
       end
 

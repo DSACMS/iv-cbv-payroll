@@ -19,11 +19,13 @@ RSpec.describe EmploymentReviewComponent, type: :component do
     end
   end
 
-  context "when the employment activity is unpaid or in-kind" do
-    let(:employment_activity) { create(:employment_activity, compensation_type: "unpaid_or_in_kind") }
+  context "when the flow is unpaid work only" do
+    let(:flow) { create(:activity_flow, unpaid_work_only: true) }
+    let(:employment_activity) { create(:employment_activity, activity_flow: flow, compensation_type: :unpaid_or_in_kind) }
 
-    it "renders the unpaid summary" do
-      expect(page).to have_text(I18n.t("activities.employment.review.unpaid_or_in_kind.work_information"))
+    it "labels the first contact table column with the work information heading" do
+      heading = I18n.t("activities.employment.review.unpaid_or_in_kind.work_information")
+      expect(page.find(:table, heading)).to have_selector("thead th:first-child", exact_text: heading, normalize_ws: true)
     end
   end
 

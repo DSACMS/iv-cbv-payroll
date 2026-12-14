@@ -15,7 +15,7 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
     elsif @payroll_account&.has_fully_synced?
       render turbo_stream: turbo_stream.action(
         :redirect,
-        flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
+        flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id })
       )
     else
       track_polling_wait
@@ -41,7 +41,7 @@ class Activities::Income::SynchronizationsController < Activities::BaseControlle
 
   def redirect_if_sync_finished
     if @payroll_account&.has_fully_synced?
-      redirect_to flow_navigator.income_sync_path(:payment_details, user: { account_id: @payroll_account.aggregator_account_id })
+      redirect_to flow_navigator.income_sync_path(:employment_selection, user: { account_id: @payroll_account.aggregator_account_id })
     end
   end
 

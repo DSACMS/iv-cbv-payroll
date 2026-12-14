@@ -49,13 +49,38 @@ class Activities::DocumentUploadsController < Activities::BaseController
     attachment.delete
     blob.destroy unless blob.attachments.exists?
 
-    redirect_to upload_page_path
+    if turbo_stream_request?
+      @activity.reload
+      render turbo_stream: [
+        turbo_stream.replace("previous-uploads-#{@activity.id}", partial: "previous_uploads"),
+        turbo_stream.remove(attachment),
+        turbo_stream.remove("document-upload-field-#{params[:id]}")
+      ]
+    else
+      redirect_to upload_page_path
+    end
   end
 
   private
 
+  # request.format can't be trusted here: every route in this app is wrapped
+  # in `scope "(:locale)", format: "html"` (config/routes.rb), which forces
+  # params[:format] to "html" on every request. Since Rails' format
+  # negotiation (and therefore respond_to/format.turbo_stream) prefers
+  # params[:format] over the Accept header whenever it's present, that
+  # forced default makes `format.turbo_stream` blocks never fire -- even for
+  # Turbo's own data-turbo-method requests. Inspect the raw Accept header
+  # instead, which request.accepts parses independently of params[:format].
+  def turbo_stream_request?
+    request.accepts.include?(Mime[:turbo_stream])
+  end
+
   def document_upload_params
-    params.expect(activity: [ { document_uploads: [] } ])
+    attributes = params.expect(activity: [ { document_uploads: [] } ])
+    attributes[:document_uploads] = Array(attributes[:document_uploads]).select do |value|
+      !value.is_a?(String) || ActiveStorage::Blob.find_signed(value).present?
+    end
+    attributes
   end
 
   def set_back_url

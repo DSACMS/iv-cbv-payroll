@@ -1,3 +1,13 @@
+<% unless @flow.employment_focused? %>
+  <% content_for :activity_flow_header do %>
+    <%= render ActivityFlowHeaderComponent.new(
+      title: t("activities.employment.title_singular"),
+      exit_url: activities_flow_root_path,
+      back_url: activities_flow_income_employer_search_path,
+      track_event_prefix: "Employment"
+    ) %>
+  <% end %>
+<% end %>
 <% content_for :title, t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>
 <h1>
   <%= t("activities.income.employment_selection.show.header", agency_name: agency_translation("shared.agency_full_name")) %>

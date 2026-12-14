@@ -12,6 +12,7 @@
   <strong><%= t(".reporting_period_label") %></strong>
   <%= @flow.reporting_window_display %>
 </p>
+<%= render "activities/months_required", flow: @flow %>
 <p><%= t(".description") %></p>
 
 <% if flash[:education_selection_error] %>

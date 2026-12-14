@@ -25,9 +25,11 @@ class Activities::Employment::AddYourWorkController < Activities::BaseController
 
   def add_jobs
     employment_summaries = @flow.employment_summaries_by_account_with_fallback
-    @connected_jobs = @flow.payroll_accounts.published.select(&:sync_succeeded?).map do |account|
-      employment_summaries.dig(account.aggregator_account_id, :employer_name) ||
-        t("activities.employment.title")
+    @connected_jobs = @flow.payroll_accounts.published.select(&:sync_succeeded?).flat_map do |account|
+      summaries = employment_summaries[account.aggregator_account_id] || []
+      summaries.map do |summary|
+        summary[:employer_name] || t("activities.employment.title")
+      end
     end
     @manual_jobs = @flow.employment_activities.published.pluck(:employer_name)
   end

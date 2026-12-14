@@ -117,18 +117,14 @@ class EmploymentActivity < Activity
   end
 
   def document_upload_suggestion_text
-    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if uses_unpaid_work_flow?
+    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_text_html" if activity_flow.unpaid_work_only? || uses_unpaid_work_flow?
 
     "activities.employment.document_upload_suggestion_text_html"
   end
 
-  def document_upload_suggestion_title_i18n_key
-    return "activities.employment.unpaid_or_in_kind.document_upload_suggestion_title" if uses_unpaid_work_flow?
-
-    super
-  end
-
   def document_upload_header_title_i18n_key
-    activity_flow.unpaid_work_only? ? "activities.employment.unpaid_title" : "activities.employment.title_singular"
+    return "activities.employment.unpaid_title" if activity_flow.unpaid_work_only? || uses_unpaid_work_flow?
+
+    "activities.employment.title_singular"
   end
 end

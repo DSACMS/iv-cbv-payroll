@@ -49,10 +49,10 @@ RSpec.describe ActivityFlowNavigator do
       expect(navigator.next_path).to eq(navigator.income_sync_path(:synchronizations))
     end
 
-    it "returns the payment details path for the activity synchronizations controller" do
+    it "returns the employment selection path for the activity synchronizations controller" do
       navigator = described_class.new({ controller: "activities/income/synchronizations" })
 
-      expect(navigator.next_path).to eq(navigator.income_sync_path(:payment_details))
+      expect(navigator.next_path).to eq(navigator.income_sync_path(:employment_selection))
     end
 
     describe "after the activity payment details controller" do

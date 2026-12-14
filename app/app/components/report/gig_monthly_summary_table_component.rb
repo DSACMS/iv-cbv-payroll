@@ -12,7 +12,8 @@ class Report::GigMonthlySummaryTableComponent < ViewComponent::Base
     show_footnote: true,
     show_header: true,
     is_pdf: false,
-    activity_flow_labels: false
+    activity_flow_labels: false,
+    employment_id_filter: nil
   )
     @report = report
     @show_payments = show_payments
@@ -20,10 +21,15 @@ class Report::GigMonthlySummaryTableComponent < ViewComponent::Base
     @show_header = show_header
     @is_pdf = is_pdf
     @activity_flow_labels = activity_flow_labels
+    @employment_id_filter = employment_id_filter
 
     # Note: payroll_account may either be the ID or the payroll_account object
     @account_id = payroll_account.class == String ? payroll_account : payroll_account.aggregator_account_id
-    account_report = report.find_account_report(@account_id)
+    account_report = if @employment_id_filter.present?
+                       report.find_account_reports(@account_id).find { |r| r.employment_id_filter == @employment_id_filter }
+                     else
+                       report.find_account_report(@account_id)
+                     end
     @paystubs = account_report&.paystubs
     @employer_name = account_report&.dig(:employment, :employer_name)
     report_by_month = report.monthly_summary_for_account(@account_id, employment_id_filter: account_report&.employment_id_filter)

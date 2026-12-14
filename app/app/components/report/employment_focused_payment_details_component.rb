@@ -1,11 +1,16 @@
 class Report::EmploymentFocusedPaymentDetailsComponent < ViewComponent::Base
   include ReportViewHelper
 
-  def initialize(report, payroll_account, is_w2_worker:)
+  def initialize(report, payroll_account, is_w2_worker:, employment_id_filter: nil)
     @report = report
     @payroll_account = payroll_account
     @account_id = payroll_account.aggregator_account_id
-    @account_report = report.find_account_report(@account_id)
+    @employment_id_filter = employment_id_filter
+    @account_report = if @employment_id_filter.present?
+                        report.find_account_reports(@account_id).find { |r| r.employment_id_filter == @employment_id_filter }
+                      else
+                        report.find_account_report(@account_id)
+                      end
     @is_w2_worker = is_w2_worker
     @monthly_summaries = report.monthly_summary_for_account(@account_id, employment_id_filter: @account_report&.employment_id_filter) || {}
   end

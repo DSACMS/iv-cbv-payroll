@@ -174,7 +174,7 @@ RSpec.describe PagesController do
           text: I18n.t("pages.activity_flow_timeout.header")
         )
         expect(response.body).to have_text(
-          I18n.t("pages.activity_flow_timeout.description")
+          I18n.t("pages.activity_flow_timeout.description", agency_acronym: I18n.t("shared.agency_acronym.sandbox"))
         )
         expect(response.body).to have_selector(
           ".usa-summary-box",
@@ -185,6 +185,18 @@ RSpec.describe PagesController do
       it "renders the agency contact options" do
         expect(response.body).to have_text(
           I18n.t("pages.activity_flow_timeout.issues")
+        )
+      end
+    end
+
+    context "when an activity flow timeout has no agency" do
+      before do
+        get :home, params: { activity_flow_timeout: true }
+      end
+
+      it "refers to the state's website" do
+        expect(response.body).to have_text(
+          I18n.t("pages.activity_flow_timeout.description", agency_acronym: I18n.t("pages.activity_flow_timeout.agency_fallback"))
         )
       end
     end

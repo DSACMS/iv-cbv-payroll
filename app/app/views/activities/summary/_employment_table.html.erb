@@ -1,4 +1,4 @@
-<% account_report = persisted_report.find_account_report(payroll_account.aggregator_account_id) %>
+<% account_report ||= persisted_report.find_account_report(payroll_account.aggregator_account_id) %>
 <% is_w2_worker = account_report&.employment&.employment_type == :w2 %>
 <% if account_report.present? %>
   <%= render(Report::EmploymentDetailsTableComponent.new(
@@ -6,7 +6,8 @@
     payroll_account,
     show_header: false,
     show_employer_name: true,
-    container_class: "margin-top-205"
+    container_class: "margin-top-205",
+    employment_id_filter: account_report.employment_id_filter
   )) %>
 <% end %>
 <h3><%= t("activities.summary.monthly_details") %></h3>
@@ -16,7 +17,8 @@
     payroll_account,
     show_footnote: false,
     show_header: false,
-    activity_flow_labels: true
+    activity_flow_labels: true,
+    employment_id_filter: account_report&.employment_id_filter
   )) %>
 <% else %>
   <%= render(Report::GigMonthlySummaryTableComponent.new(
@@ -25,6 +27,7 @@
     show_footnote: false,
     show_header: false,
     show_payments: false,
-    activity_flow_labels: true
+    activity_flow_labels: true,
+    employment_id_filter: account_report&.employment_id_filter
   )) %>
 <% end %>

@@ -15,13 +15,12 @@
     <% end %>
   <% end %>
 
-  <% reporting_purpose_text = reporting_purpose == :renewal ? t("activities.hub.common_questions.reporting_purposes.renewal") : t("activities.hub.common_questions.reporting_purposes.application") %>
   <%= render AccordionComponent.new(id: "activity-hub-income", heading_level: 3) do |accordion| %>
     <% accordion.with_title do %>
       <%= t("activities.hub.common_questions.income_title") %>
     <% end %>
     <% accordion.with_accordion_item do %>
-      <%= t("activities.hub.common_questions.income_body", reporting_purpose: reporting_purpose_text) %>
+      <%= t("activities.hub.common_questions.income_body") %>
     <% end %>
   <% end %>
 </section>

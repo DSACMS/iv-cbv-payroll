@@ -1,0 +1,11 @@
+<%# locals: (activity:) %>
+<h2 class="font-body-md text-bold margin-bottom-0">
+  <%= t(".suggested_documents") %>
+</h2>
+<%= t(activity.document_upload_suggestion_text) %>
+<div class="usa-accordion--icon-end">
+  <%= render AccordionComponent.new(id: "document-upload-purpose", heading_level: 2) do |accordion| %>
+    <% accordion.with_title { t(".why_upload") } %>
+    <% accordion.with_accordion_item { t(".why_upload_description", agency_name: agency_translation("shared.agency_full_name")) } %>
+  <% end %>
+</div>

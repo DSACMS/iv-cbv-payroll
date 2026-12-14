@@ -54,11 +54,7 @@
     <%= icon_list.with_item(icon: "groups") do %>
       <h3><%= employment_focused ? t(".employment_focused.whats_next.head_of_household.heading") : t(".head_of_household_title") %></h3>
       <p>
-        <% if employment_focused %>
-          <%= t(".employment_focused.whats_next.head_of_household.subheading") %>
-        <% else %>
-          <%= t(".head_of_household_description_html", agency_website: current_agency.agency_contact_website) %>
-        <% end %>
+        <%= t(".head_of_household_description_html", agency_website: current_agency.agency_contact_website) %>
       </p>
     <% end %>
 

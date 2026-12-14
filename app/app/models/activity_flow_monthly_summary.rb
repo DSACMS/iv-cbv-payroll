@@ -13,16 +13,28 @@ class ActivityFlowMonthlySummary < ApplicationRecord
   # calculator and views expect (account_id => employment_id => month => data).
   # Returns nil when data is incomplete so callers know to fall back to the API.
   def self.load_complete_summary_data(activity_flow:)
-    synced_accounts = activity_flow.payroll_accounts.published.select(&:sync_succeeded?)
+    synced_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }
     return nil if synced_accounts.empty?
 
     months = activity_flow.reporting_months.map(&:beginning_of_month)
-    expected_count = synced_accounts.size * months.size
+    selected_employments = activity_flow.activity_flow_employment_summaries.where(selected: true).where(payroll_account: synced_accounts)
+
+    expected_count = if selected_employments.any?
+                       accounts_with_selections = selected_employments.map(&:payroll_account_id).uniq
+                       accounts_without_selections = synced_accounts.reject { |pa| accounts_with_selections.include?(pa.id) }
+
+                       (selected_employments.size + accounts_without_selections.size) * months.size
+                     else
+                       synced_accounts.size * months.size
+                     end
+
     rows = activity_flow.activity_flow_monthly_summaries
                         .unredacted
                         .where(month: months)
                         .where(payroll_account_id: synced_accounts.map(&:id))
-                        .includes(:payroll_account)
+
+    rows = rows.where(employment_id: selected_employments.map(&:employment_id)) if selected_employments.any?
+    rows = rows.includes(:payroll_account)
     if rows.size < expected_count
       Rails.logger.info "ActivityFlowMonthlySummary incomplete for flow #{activity_flow.id}: #{rows.size}/#{expected_count} rows, using fallback"
       return nil
@@ -31,14 +43,16 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     rows
       .group_by { |row| row.payroll_account.aggregator_account_id }
       .transform_values do |account_rows|
-      account_rows.index_by { |row| row.month.strftime("%Y-%m") }.transform_values do |row|
-        {
-          total_w2_hours: row.total_w2_hours.to_f,
-          total_gig_hours: row.total_gig_hours.to_f,
-          accrued_gross_earnings: row.accrued_gross_earnings_cents.to_i,
-          total_mileage: row.total_mileage.to_f,
-          paychecks_count: row.paychecks_count.to_i
-        }
+      account_rows.group_by(&:employment_id).transform_values do |employment_rows|
+        employment_rows.index_by { |row| row.month.strftime("%Y-%m") }.transform_values do |row|
+          {
+            total_w2_hours: row.total_w2_hours.to_f,
+            total_gig_hours: row.total_gig_hours.to_f,
+            accrued_gross_earnings: row.accrued_gross_earnings_cents.to_i,
+            total_mileage: row.total_mileage.to_f,
+            paychecks_count: row.paychecks_count.to_i
+          }
+        end
       end
     end
   end
@@ -50,12 +64,13 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select(&:sync_succeeded?).each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowEmploymentSummary.persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
 
-    load_complete_summary_data(activity_flow: activity_flow) || {}
+    persisted = load_complete_summary_data(activity_flow: activity_flow)
+    persisted || {}
   end
 
   def self.by_account_with_fallback(activity_flow:)
@@ -65,12 +80,13 @@ class ActivityFlowMonthlySummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select(&:sync_succeeded?).each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowEmploymentSummary.persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
 
-    load_complete_summary_data(activity_flow: activity_flow) || {}
+    persisted = load_complete_summary_data(activity_flow: activity_flow)
+    persisted || {}
   end
 
   def self.upsert_from_report(activity_flow:, payroll_account:, report:)

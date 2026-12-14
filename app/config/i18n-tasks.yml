@@ -142,6 +142,8 @@ ignore_missing:
     - "caseworker_mailer.summary_email.*"
     # Caseworker PDF strings that are only supported in English:
     - "cbv.submits.show.pdf.caseworker.*"
+    - "cbv.applicant_informations.la_ldh.fields.{first_name,last_name}.super_one_html"
+    - "cbv.applicant_informations.sandbox.fields.individual_id.super_one_html"
     # LA wind down content
     - "pages.home.pilot_ended.la_ldh.*"
     # Activity Hub flow pages/models

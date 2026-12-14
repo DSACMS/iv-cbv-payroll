@@ -497,6 +497,8 @@ RSpec.describe Activities::SubmitController, type: :controller do
       :activity_flow_employment_summary,
       activity_flow: activity_flow,
       payroll_account: payroll_account,
+      employment_id: "emp1",
+      selected: true,
       employer_name: "Payroll Employer",
       employment_type: employment_type,
       employment_status: "employed"
@@ -506,6 +508,7 @@ RSpec.describe Activities::SubmitController, type: :controller do
         :activity_flow_monthly_summary,
         activity_flow: activity_flow,
         payroll_account: payroll_account,
+        employment_id: "emp1",
         month: month,
         accrued_gross_earnings_cents: 450_00,
         paychecks_count: 1,
@@ -534,7 +537,8 @@ RSpec.describe Activities::SubmitController, type: :controller do
       income,
       employment,
       paystubs,
-      []
+      [],
+      "emp1"
     )
     detailed_report = instance_double(
       Aggregators::AggregatorReports::AggregatorReport,
@@ -544,6 +548,12 @@ RSpec.describe Activities::SubmitController, type: :controller do
     allow(detailed_report).to receive(:find_account_report)
       .with(payroll_account.aggregator_account_id)
       .and_return(account_report)
+    allow(detailed_report).to receive(:find_account_reports)
+      .with(payroll_account.aggregator_account_id)
+      .and_return([ account_report ])
+    allow(detailed_report).to receive(:monthly_summary_for_account)
+      .with(payroll_account.aggregator_account_id, hash_including(employment_id_filter: "emp1"))
+      .and_return({})
     allow(AggregatorReportFetcher).to receive(:new)
       .with(activity_flow)
       .and_return(instance_double(AggregatorReportFetcher, report: detailed_report))

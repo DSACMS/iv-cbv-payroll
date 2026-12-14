@@ -30,8 +30,8 @@ class PayrollAccount < ApplicationRecord
     update!(draft: false)
   end
 
-  # Returns whether we have received all expected webhooks for the sync
-  # process, regardless of whether any of them are errors.
+  # Returns whether the sync process is entirely finished, including both
+  # aggregator sync and application-level data processing.
   #
   # To determine whether the sync was ultimately successful, use the value of
   # the `synchronization_status` column (via `sync_succeeded?`).

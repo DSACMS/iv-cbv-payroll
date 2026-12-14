@@ -6,6 +6,7 @@ module TrackEvent
   ActivityExitModalCancelled = "ActivityExitModalCancelled"
   ActivityExitModalConfirmed = "ActivityExitModalConfirmed"
   ActivityReportConfirmationViewed = "ActivityReportConfirmationViewed"
+  ActivityReportOverrideViewed = "ActivityReportOverrideViewed"
   ActivityReportPdfViewed = "ActivityReportPdfViewed"
   ActivityReportReviewViewed = "ActivityReportReviewViewed"
   ActivityReportSubmitted = "ActivityReportSubmitted"

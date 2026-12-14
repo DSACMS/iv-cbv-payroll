@@ -78,7 +78,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
     fill_in "employment_activity_month_hours", with: "10"
     click_button I18n.t("activities.employment.hours_input.continue")
 
-    verify_page(page, title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: "Example Employer"), skip_axe_rules: %w[heading-order])
+    verify_page(page, title: I18n.t("activities.document_uploads.new.title", name: "Example Employer"))
     expect(activity.employment_activity_months.sole).to have_attributes(gross_income: 125, hours: 10)
     click_button I18n.t("activities.document_uploads.new.continue")
     click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")
@@ -162,8 +162,7 @@ RSpec.describe "Employment-focused entry navigation", :js, type: :feature do
 
       verify_page(
         page,
-        title: I18n.t("activities.document_uploads.new.employment_or_unpaid.title", name: employer_name),
-        skip_axe_rules: %w[heading-order]
+        title: I18n.t("activities.document_uploads.new.title", name: employer_name)
       )
       click_button I18n.t("activities.document_uploads.new.continue")
       click_button I18n.t("activities.document_uploads.new.empty_confirmation.continue")

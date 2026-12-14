@@ -34,9 +34,10 @@ RSpec.describe Activities::WorkPrograms::MonthsController, type: :controller do
 
   describe "PATCH #update" do
     it "redirects to document upload on a single-month flow when hours are positive" do
-      patch :update, params: { work_program_id: work_program_activity.id, id: 0, work_program_activity_month: { hours: 1 } }
+      patch :update, params: { work_program_id: work_program_activity.id, id: 0, work_program_activity_month: { hours: 12.5 } }
 
-      expect(controller).to have_received(:track_event).with(TrackEvent::WorkProgramMonthSubmitted, hash_including(work_program_activity_id: work_program_activity.id, month_index: 0))
+      expect(work_program_activity.activity_months.sole.hours).to eq(12.5)
+      expect(controller).to have_received(:track_event).once.with(TrackEvent::WorkProgramMonthSubmitted, hash_including(work_program_activity_id: work_program_activity.id, month_index: 0))
       expect(response).to redirect_to(new_activities_flow_work_program_document_upload_path(work_program_id: work_program_activity.id))
     end
 

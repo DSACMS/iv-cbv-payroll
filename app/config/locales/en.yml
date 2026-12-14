@@ -193,24 +193,10 @@ en:
         description: 'Upload documents that verify the information you entered for:'
         education:
           credit_hours: Credit hours
-          description: 'Upload documents that verify the information you entered:'
           enrollment_status: Enrollment status
-          suggestion_title: Suggested supporting documents
           suggestions_html: "<ul><li>Tuition receipt</li><li>Student portal screenshot</li><li>Official course enrollment for the current term from the Office of the Registrar</li><li>Copy of class schedule for the current term</li><li>Transcript from most recent enrollment period</li></ul>"
           term_end: Term end date
           term_start: Term start date
-        employment_focused:
-          suggestions:
-          - Pay stubs
-          - 1099 or W-2 tax document
-          - Schedule C (1040) tax document if you’re self-employed
-          - Bank statement showing income earned
-          - Official email or letter from your employer’s HR department with monthly income and hours detailed
-        employment_or_unpaid:
-          suggestions_heading: 'Documents you can upload:'
-          title: Upload documents for %{name}
-          upload_reason_body: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
-          upload_reason_title: Why do I need to upload documents?
         empty_confirmation:
           close: Close this window
           continue: Continue without uploading
@@ -229,19 +215,19 @@ en:
           unsupported: We could not process that file. It may be encrypted, password protected, or in a format we do not support. Remove any password protection, or try a different file, and upload it again.
           unsupported_type: Select a %{types} file.
           upload_failed: We could not upload that file. Check your connection and try again.
-        input_hint: Select %{types} files
+        input_hint: Select %{types} files under %{limit}.
         input_label: Add documents
         scanning_status: We're checking your documents for security issues. This may take a moment.
         suggestion_text_html: "<ul><li>Document Type Placeholder 1</li><li>Document Type Placeholder 2</li><li>Document Type Placeholder 3</li></ul>"
-        suggestion_title: Suggested documents
-        title: Upload supporting documents for %{name}
-        title_generic: Upload supporting documents
-        unpaid_work_only:
-          suggestions:
-          - Letter of employment or contract with role, responsibilities and key dates.
-          - Proof of employment forms from a work supervisor or employer.
-          - Invoices sent, if self-employed.
+        title: Upload documents for %{name}
+        title_generic: Upload documents
       remove_file: Remove file
+      selected_uploads:
+        uploaded_count: Documents uploaded (%{document_count})
+      upload_guidance:
+        suggested_documents: 'Documents you can upload:'
+        why_upload: Why do I need to upload documents?
+        why_upload_description: Adding supporting documents helps make your eligibility determination process more efficient. If you continue without uploading documents, %{agency_name} may still reach out to request additional information.
     education:
       add_your_education:
         show:
@@ -444,7 +430,7 @@ en:
       additional_comments_description: Share anything about your job you’d like %{agency_initials} to know. For example, if you’re no longer working at your job or your work was seasonal, you can note that here.
       additional_comments_heading: Have anything else to share?
       document_upload_month_detail: "%{gross_income}, %{hours}"
-      document_upload_suggestion_text_html: "<ul><li>Paystubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you're self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer's HR department with monthly income and hours detailed</li></ul>"
+      document_upload_suggestion_text_html: "<ul><li>Pay stubs</li><li>1099 or W-2 tax document</li><li>Schedule C (1040) tax document if you’re self-employed</li><li>Bank statement showing income earned</li><li>Official email or letter from your employer’s HR department with monthly income and hours detailed</li></ul>"
       hours_input:
         continue: Continue
         error_body_html: If you weren't paid this month, you can <a href="%{month_selection_url}">edit the months you selected</a>. You can report unpaid work later.
@@ -490,7 +476,6 @@ en:
         save: Add to my report
         title: Review your employment information for %{employer_name}
         unpaid_or_in_kind:
-          additional_comments_description: Share any comments or additional information about your unpaid or in-kind work that you’d like %{agency_name} to know.
           additional_comments_description_unpaid: Share any comments or additional information about your unpaid work that you’d like %{agency_name} to know.
           description: Review the information you’ve added for %{employer_name} before adding it to your Community Engagement Report.
           who_you_worked_for: Who you worked for
@@ -499,11 +484,11 @@ en:
           work_contact_phone: Work contact phone number
           work_hours: Work hours
           work_information: Work information
+        unpaid_title: Review your unpaid work information for %{employer_name}
       title: Employment
       title_singular: Employment
       unpaid_or_in_kind:
         document_upload_suggestion_text_html: "<ul><li>Letter of employment or contract with role, responsibilities and key dates.</li><li>Proof of employment forms from a work supervisor or employer.</li><li>Invoices sent, if self-employed.</li></ul>"
-        document_upload_suggestion_title: Suggested supporting documents
       unpaid_title: Unpaid work
     employment_info:
       city: City
@@ -628,11 +613,8 @@ en:
         no_employment_data: No payments found from this employer.
       common_questions:
         heading: Common questions
-        income_body: Yes. Any income you reported earlier in your %{reporting_purpose} will contribute towards meeting community engagement requirements in addition to the activities you submit here.
+        income_body: Yes. Any income (paid or in-kind work) you reported earlier will contribute towards meeting community engagement requirements in addition to the activities you submit here.
         income_title: Does income count toward meeting requirements?
-        reporting_purposes:
-          application: application
-          renewal: renewal
         requirements_body_html:
           one: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} month</strong> in the reporting period to meet community engagement requirements.
           other: Report at least <strong>80 hours</strong> of activity for at least <strong>%{required_month_count} months</strong> in the reporting period to meet community engagement requirements.
@@ -720,6 +702,7 @@ en:
             subheader_single_month_html: "<p>We have gathered your records for %{month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}.</p>"
           header: Review your information from %{employer_name}
           header_no_employer_name: Your information from your employer
+          job_count: Job %{current} of %{total}
           none_found: We didn't find any payments from this employer
           none_found_description: This typically happens when you haven't received income from this job between %{start_month} and %{end_month}. If you believe this is an error, add a comment below.
           subheader_html: "<p>We have gathered your records from %{start_month} to %{end_month}.</p><p>Please review your information. If something is missing or inaccurate, add a comment for %{agency_acronym}. This will be included in your community engagement report.</p>"
@@ -834,12 +817,11 @@ en:
               heading: Download your report
             head_of_household:
               heading: If you’re the head of household
-              subheading: Continue your renewal in the Self-Service Portal (SSP) or use the forms mailed to you. You may close this tab.
             household_member:
               heading: If you’re a household member
               subheading: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
             subheading: "%{agency_name} will review your information and contact you if needed."
-        head_of_household_description_html: Continue your renewal in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
+        head_of_household_description_html: Continue in the <a href="%{agency_website}" target="_blank" rel="noopener noreferrer">agency website</a> or use the forms mailed to you. You may close this tab.
         head_of_household_title: If you’re the head of household
         household_member_description: You’re done for now. %{agency_name} will review your information and contact you if needed. You may close this tab.
         household_member_title: If you’re a household member
@@ -895,6 +877,8 @@ en:
       legal_agreement: Legal agreement
       monthly_details: Monthly details
       no_activities_added: Add at least one activity before submitting your report.
+      self_attested_employment_table:
+        unpaid_work_details: Unpaid work details
       submit: Submit to %{agency_name}
       title: Review and submit your community engagement report
       work_program:
@@ -1112,6 +1096,10 @@ en:
             help_text: 'For example: January 19 2000'
             prompt: Your date of birth
             super_one_html: Date of birth<sup>1</sup>
+          first_name:
+            super_one_html: First name<sup>1</sup>
+          last_name:
+            super_one_html: Last name<sup>1</sup>
       nh_dhhs:
         fields:
           case_number:
@@ -1162,6 +1150,8 @@ en:
             blank: Enter your first name.
             prompt: First name
             super_one_html: First name<sup>1</sup>
+          individual_id:
+            super_one_html: Individual ID<sup>1</sup>
           last_name:
             blank: Enter your last name.
             prompt: Last name
@@ -1660,7 +1650,8 @@ en:
       header: We're currently experiencing technical difficulties
   pages:
     activity_flow_timeout:
-      description: Sessions end after 30 minutes of inactivity. This helps keep your information safe. Any information not submitted was not saved.
+      agency_fallback: your state
+      description: Sessions end after 30 mins of inactivity to keep your information safe. Nothing you have entered here has been saved or transmitted to the state. Anything you have previously entered on %{agency_acronym}'s website has not been affected.
       header: Your session has timed out
       issues: If you encounter any issues, contact your benefits agency for assistance.
       summary_box:

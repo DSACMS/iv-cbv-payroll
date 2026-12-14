@@ -114,20 +114,24 @@ class ActivityFlowProgressCalculator
   def employment_hours_for_month(month_start)
     month_key = month_start.strftime("%Y-%m")
 
-    payroll_hours = monthly_summaries.sum do |_account_id, months|
-      month_data = months[month_key]
-      next 0 unless month_data
+    payroll_hours = monthly_summaries.sum do |_account_id, employments|
+      employments.sum do |_employment_id, months|
+        month_data = months[month_key]
+        next 0 unless month_data
 
-      month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+        month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+      end
     end
 
     payroll_hours + self_attested_employment_hours_for_month(month_start)
   end
 
   def total_employment_hours
-    payroll_hours = monthly_summaries.sum do |_account_id, months|
-      months.sum do |_month_key, month_data|
-        month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+    payroll_hours = monthly_summaries.sum do |_account_id, employments|
+      employments.sum do |_employment_id, months|
+        months.sum do |_month_key, month_data|
+          month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+        end
       end
     end
 
@@ -137,11 +141,13 @@ class ActivityFlowProgressCalculator
   def earnings_for_month(month_start)
     month_key = month_start.strftime("%Y-%m")
 
-    payroll_earnings = monthly_summaries.sum do |_account_id, months|
-      month_data = months[month_key]
-      next 0 unless month_data
+    payroll_earnings = monthly_summaries.sum do |_account_id, employments|
+      employments.sum do |_employment_id, months|
+        month_data = months[month_key]
+        next 0 unless month_data
 
-      month_data[:accrued_gross_earnings].to_i
+        month_data[:accrued_gross_earnings].to_i
+      end
     end
 
     payroll_earnings + self_attested_employment_earnings_for_month(month_start)
@@ -171,22 +177,26 @@ class ActivityFlowProgressCalculator
   def validated_earnings_for_month(month_start)
     month_key = month_start.strftime("%Y-%m")
 
-    monthly_summaries.slice(*validated_account_ids).sum do |_account_id, months|
-      month_data = months[month_key]
-      next 0 unless month_data
+    monthly_summaries.slice(*validated_account_ids).sum do |_account_id, employments|
+      employments.sum do |_employment_id, months|
+        month_data = months[month_key]
+        next 0 unless month_data
 
-      month_data[:accrued_gross_earnings].to_i
+        month_data[:accrued_gross_earnings].to_i
+      end
     end
   end
 
   def validated_employment_hours_for_month(month_start)
     month_key = month_start.strftime("%Y-%m")
 
-    monthly_summaries.slice(*validated_account_ids).sum do |_account_id, months|
-      month_data = months[month_key]
-      next 0 unless month_data
+    monthly_summaries.slice(*validated_account_ids).sum do |_account_id, employments|
+      employments.sum do |_employment_id, months|
+        month_data = months[month_key]
+        next 0 unless month_data
 
-      month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+        month_data[:total_w2_hours].to_f + month_data[:total_gig_hours].to_f
+      end
     end
   end
 

@@ -169,7 +169,10 @@ class ActivityReportSerializer
         raise PayrollReportError, "Could not fetch employment report for payroll account #{account.id}"
       end
 
-      employment_payroll_entries(report).each do |entry|
+      selected_summaries = @activity_flow.activity_flow_employment_summaries.where(payroll_account: account, selected: true)
+      employment_id_filters = selected_summaries.pluck(:employment_id)
+
+      employment_payroll_entries(report, employment_id_filters).each do |entry|
         entry["employment_type"] = nil unless account.type == "argyle"
         entries_by_month[entry["month"]] << entry
       end
@@ -178,21 +181,18 @@ class ActivityReportSerializer
     entries_by_month.sort.to_h
   end
 
-  def employment_payroll_entries(report)
-    report.income_report_employments.flat_map do |employment|
-      employment = employment.as_json
-      paystubs = employment.fetch("paystubs").select do |paystub|
-        pay_date = paystub["pay_date"]&.to_date
-        pay_date && @activity_flow.reporting_window_range.cover?(pay_date)
-      end
-
-      paystubs.group_by { |paystub| paystub.fetch("pay_date").to_date.strftime("%Y-%m") }.map do |month, monthly_paystubs|
-        employment.merge(
+  def employment_payroll_entries(report, employment_id_filters)
+    report.income_report_employments(
+      employment_id_filters: employment_id_filters,
+      reporting_window_range: @activity_flow.reporting_window_range
+    ).flat_map do |summary|
+      summary[:paystubs].group_by { |paystub| paystub[:pay_date].to_date.strftime("%Y-%m") }.map do |month, monthly_paystubs|
+        summary.deep_stringify_keys.merge(
           "type" => "employment",
           "month" => month,
           "data_source" => "validated",
           "document_ids" => [],
-          "paystubs" => monthly_paystubs
+          "paystubs" => monthly_paystubs.map(&:deep_stringify_keys)
         )
       end
     end

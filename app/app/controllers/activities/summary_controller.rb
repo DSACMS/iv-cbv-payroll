@@ -111,7 +111,19 @@ class Activities::SummaryController < Activities::BaseController
     end
 
     @employment_payroll_accounts.each do |payroll_account|
-      activities << { type: :employment, payroll_account: payroll_account, created_at: payroll_account.created_at }
+      account_reports = @persisted_report.find_account_reports(payroll_account.aggregator_account_id)
+      if account_reports.size > 1
+        account_reports.each do |account_report|
+          activities << {
+            type: :employment,
+            payroll_account: payroll_account,
+            account_report: account_report,
+            created_at: payroll_account.created_at
+          }
+        end
+      else
+        activities << { type: :employment, payroll_account: payroll_account, created_at: payroll_account.created_at }
+      end
     end
 
     activities.sort_by { |activity| activity[:created_at] }

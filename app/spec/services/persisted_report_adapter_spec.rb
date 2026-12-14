@@ -8,11 +8,15 @@ RSpec.describe PersistedReportAdapter do
   let(:first_month) { flow.reporting_months.first }
   let(:second_month) { flow.reporting_months.second }
 
+  let(:employment_id) { "emp-1" }
+
   before do
     create(
       :activity_flow_employment_summary,
       activity_flow: flow,
       payroll_account: payroll_account,
+      employment_id: employment_id,
+      selected: true,
       employer_name: "Acme Corp",
       employment_type: "w2",
       employer_phone_number: "6045551234",
@@ -27,11 +31,13 @@ RSpec.describe PersistedReportAdapter do
 
     create(:activity_flow_monthly_summary,
       activity_flow: flow, payroll_account: payroll_account,
+      employment_id: employment_id,
       month: first_month.beginning_of_month,
       total_w2_hours: 40.0, accrued_gross_earnings_cents: 200_00,
       paychecks_count: 2)
     create(:activity_flow_monthly_summary,
       activity_flow: flow, payroll_account: payroll_account,
+      employment_id: employment_id,
       month: second_month.beginning_of_month,
       total_w2_hours: 0.0, accrued_gross_earnings_cents: 0,
       paychecks_count: 0)

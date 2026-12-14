@@ -2,6 +2,7 @@ class Activities::OverridesController < Activities::BaseController
   # The incoming link is validated here without starting it or binding it to the session.
   skip_before_action :set_flow, :ensure_activity_flow_not_yet_complete, :redirect_if_activity_invitation_used
   before_action :load_invitation
+  after_action :track_override_viewed_event, only: :show
 
   def show
     no_store
@@ -50,6 +51,12 @@ class Activities::OverridesController < Activities::BaseController
   end
 
   private
+
+  def track_override_viewed_event
+    return unless request.get? && response.successful?
+
+    track_event(TrackEvent::ActivityReportOverrideViewed, client_agency_id: @flow.cbv_applicant.client_agency_id)
+  end
 
   def load_invitation
     @invitation = usable_invitation

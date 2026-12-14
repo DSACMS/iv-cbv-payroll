@@ -28,29 +28,33 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
   end
 
   def self.load_complete_summary_data(activity_flow:)
-    payroll_accounts = activity_flow.payroll_accounts.published.select(&:sync_succeeded?)
+    payroll_accounts = activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }
     return nil if payroll_accounts.empty?
 
     rows = activity_flow.activity_flow_employment_summaries
                         .unredacted
                         .where(payroll_account_id: payroll_accounts.map(&:id))
-                        .includes(:payroll_account)
-    return nil unless rows.size >= payroll_accounts.size
 
-    rows.index_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |row|
-      {
-        employer_name: row.employer_name,
-        employment_type: row.employment_type,
-        employer_phone_number: row.employer_phone_number,
-        employer_address: row.employer_address,
-        employment_status: row.employment_status,
-        employment_start_date: row.employment_start_date,
-        employment_termination_date: row.employment_termination_date,
-        pay_frequency: row.pay_frequency,
-        compensation_amount: row.compensation_amount,
-        compensation_unit: row.compensation_unit,
-        employment_id: row.employment_id
-      }
+    rows = rows.where(selected: true).includes(:payroll_account)
+
+    return nil unless payroll_accounts.all? { |pa| rows.any? { |row| row.payroll_account_id == pa.id } }
+
+    rows.group_by { |row| row.payroll_account.aggregator_account_id }.transform_values do |account_rows|
+      account_rows.map do |row|
+        {
+          employer_name: row.employer_name,
+          employment_type: row.employment_type,
+          employer_phone_number: row.employer_phone_number,
+          employer_address: row.employer_address,
+          employment_status: row.employment_status,
+          employment_start_date: row.employment_start_date,
+          employment_termination_date: row.employment_termination_date,
+          pay_frequency: row.pay_frequency,
+          compensation_amount: row.compensation_amount,
+          compensation_unit: row.compensation_unit,
+          employment_id: row.employment_id
+        }
+      end
     end
   end
 
@@ -61,12 +65,13 @@ class ActivityFlowEmploymentSummary < ApplicationRecord
     report = AggregatorReportFetcher.new(activity_flow).report
     return {} unless report&.has_fetched?
 
-    activity_flow.payroll_accounts.published.select(&:sync_succeeded?).each do |payroll_account|
+    activity_flow.payroll_accounts.published.select { |pa| pa.sync_succeeded? }.each do |payroll_account|
       persist_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
       ActivityFlowMonthlySummary.upsert_from_report(activity_flow: activity_flow, payroll_account: payroll_account, report: report)
     end
 
-    load_complete_summary_data(activity_flow: activity_flow) || {}
+    persisted = load_complete_summary_data(activity_flow: activity_flow)
+    persisted || {}
   end
 
   def self.persist_from_report(activity_flow:, payroll_account:, report:)

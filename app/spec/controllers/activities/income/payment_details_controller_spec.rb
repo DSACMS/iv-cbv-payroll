@@ -138,6 +138,30 @@ RSpec.describe Activities::Income::PaymentDetailsController do
         expect(response.body).to include("back-nav")
       end
 
+      it "shows job count when multiple employments are selected" do
+        argyle_account_id = ArgyleApiHelper::BOB_ACCOUNT_ID
+        argyle_payroll_account = create(
+          :payroll_account,
+          :argyle_fully_synced,
+          flow: flow,
+          aggregator_account_id: argyle_account_id
+        )
+
+        # Create multiple employments for the same account
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_1", selected: true)
+        ActivityFlowEmploymentSummary.create!(activity_flow: flow, payroll_account: argyle_payroll_account, employment_id: "emp_2", selected: true)
+
+        argyle_stub_request_identities_response("multi_employment")
+        argyle_stub_request_paystubs_response("bob")
+        argyle_stub_request_gigs_response("bob")
+        argyle_stub_request_account_response("bob")
+
+        get :show, params: { user: { account_id: argyle_account_id } }
+
+        expect(response.body).to include("Job 1 of 2")
+        expect(response.body).to include("Job 2 of 2")
+      end
+
       it "describes a multi-month reporting window with month labels" do
         get :show, params: { user: { account_id: account_id } }
 
@@ -163,7 +187,7 @@ RSpec.describe Activities::Income::PaymentDetailsController do
           activity_flow_id: flow.id,
           invitation_id: flow.activity_flow_invitation_id,
           aggregator_account_id: payroll_account.id,
-          payments_length: 1,
+          employment_count: 1,
           has_employment_data: true,
           has_paystubs_data: true,
           has_income_data: true

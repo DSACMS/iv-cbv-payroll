@@ -195,7 +195,10 @@ RSpec.describe ActivityFlowProgressCalculator do
         let(:first_month) { flow.reporting_window_range.begin }
 
         before do
-          create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: account_id)
+          create(:payroll_account, :pinwheel_fully_synced,
+            flow: flow,
+            aggregator_account_id: account_id,
+            with_employment_id: "a3e3a4ff-ff5f-4b7c-b347-3e497a729aac")
 
           pinwheel_stub_request_end_user_paystubs_response
           pinwheel_stub_request_employment_info_response
@@ -239,7 +242,7 @@ RSpec.describe ActivityFlowProgressCalculator do
       context "with persisted employment data" do
         let(:flow) { create(:activity_flow, reporting_window_months: 1) }
         let(:first_month) { flow.reporting_window_range.begin }
-        let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "test-account-123") }
+        let!(:payroll_account) { create(:payroll_account, synchronization_status: :succeeded, flow: flow, aggregator_account_id: "test-account-123") }
 
         def create_summary(month:, **attrs)
           create(:activity_flow_monthly_summary,
@@ -461,7 +464,8 @@ RSpec.describe ActivityFlowProgressCalculator do
           create(:employment_activity_month, employment_activity: activity, month: first_month, hours: 40, gross_income: 200)
 
           # Payroll
-          payroll_account = create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "test-account-456")
+          payroll_account = create(:payroll_account, synchronization_status: :succeeded, flow: flow, aggregator_account_id: "test-account-456")
+          create(:activity_flow_employment_summary, payroll_account: payroll_account, activity_flow: flow, selected: true)
           create(:activity_flow_monthly_summary,
             activity_flow: flow, payroll_account: payroll_account,
             month: first_month.beginning_of_month, total_w2_hours: 40.0)
@@ -490,9 +494,10 @@ RSpec.describe ActivityFlowProgressCalculator do
     context "when a month is complete by earnings only" do
       let(:flow) { create(:activity_flow, reporting_window_months: 1) }
       let(:month) { flow.reporting_window_range.begin }
-      let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "unit-test-account") }
+      let!(:payroll_account) { create(:payroll_account, synchronization_status: :succeeded, flow: flow, aggregator_account_id: "unit-test-account") }
 
       before do
+        create(:activity_flow_employment_summary, payroll_account: payroll_account, activity_flow: flow, selected: true)
         create(
           :activity_flow_monthly_summary,
           activity_flow: flow,
@@ -519,9 +524,10 @@ RSpec.describe ActivityFlowProgressCalculator do
     context "when both hours and earnings meet thresholds" do
       let(:flow) { create(:activity_flow, reporting_window_months: 1) }
       let(:month) { flow.reporting_window_range.begin }
-      let!(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "unit-test-account-2") }
+      let!(:payroll_account) { create(:payroll_account, synchronization_status: :succeeded, flow: flow, aggregator_account_id: "unit-test-account-2") }
 
       before do
+        create(:activity_flow_employment_summary, payroll_account: payroll_account, activity_flow: flow, selected: true)
         create(
           :activity_flow_monthly_summary,
           activity_flow: flow,

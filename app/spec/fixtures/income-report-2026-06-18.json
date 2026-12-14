@@ -130,8 +130,8 @@
                     "type": "null"
                   }
                 ]
-              },
-              "pay_frequency": {
+            },
+            "pay_frequency": {
                 "anyOf": [
                   {
                     "type": "string",

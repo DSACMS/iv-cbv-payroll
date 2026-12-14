@@ -1,4 +1,23 @@
-<div class="document-uploads" hidden data-document-upload-target="listSection">
-  <h2 class="document-uploads__heading" data-document-upload-target="listHeading"></h2>
-  <ul class="document-uploads__list" data-document-upload-target="list"></ul>
-</div>
+<%# locals: (attachments:) %>
+<%= tag.div(class: "document-uploads", hidden: attachments.empty?, data: { document_upload_target: "listSection" }) do %>
+  <%= tag.h3 t(".uploaded_count", document_count: attachments.size),
+      class: "document-uploads__heading",
+      data: { document_upload_target: "listHeading", heading_template: t(".uploaded_count", document_count: "%{count}") } %>
+  <ul class="document-uploads__list" data-document-upload-target="list">
+    <% attachments.each do |attachment| %>
+      <%= render DocumentUploadItemComponent.new(
+        filename: attachment.filename.to_s,
+        remove_path: remove_document_upload_path(attachment),
+        id: dom_id(attachment),
+        data: { document_upload_target: "savedItem" }
+      ) %>
+    <% end %>
+  </ul>
+  <template data-document-upload-target="itemTemplate">
+    <%= render DocumentUploadItemComponent.new(filename: "") do %>
+      <button type="button" class="usa-button usa-button--unstyled margin-0 document-uploads__remove-link" data-action="document-upload#remove">
+        <%= t("activities.document_uploads.remove_file") %>
+      </button>
+    <% end %>
+  </template>
+<% end %>

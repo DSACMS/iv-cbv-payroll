@@ -186,9 +186,11 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
 
         expect(result.keys).to eq([ "acct-1" ])
         expect(result["acct-1"]).to include(
-          employer_name: "Persisted Employer",
-          employment_type: "w2",
-          employer_phone_number: "6045551234"
+          hash_including(
+            employer_name: "Persisted Employer",
+            employment_type: "w2",
+            employer_phone_number: "6045551234"
+          )
         )
       end
     end
@@ -240,12 +242,14 @@ RSpec.describe ActivityFlowEmploymentSummary, type: :model do
         result = described_class.by_account_with_fallback(activity_flow: flow)
 
         expect(result["acct-1"]).to include(
-          employer_name: "Fetched Employer",
-          employer_phone_number: "6045551234",
-          employment_start_date: Date.new(2024, 1, 15),
-          pay_frequency: "weekly",
-          compensation_amount: 18_00,
-          compensation_unit: "hourly"
+          hash_including(
+            employer_name: "Fetched Employer",
+            employer_phone_number: "6045551234",
+            employment_start_date: Date.new(2024, 1, 15),
+            pay_frequency: "weekly",
+            compensation_amount: 18_00,
+            compensation_unit: "hourly"
+          )
         )
         expect(flow.activity_flow_employment_summaries.where(payroll_account: payroll_account).count).to eq(1)
       end

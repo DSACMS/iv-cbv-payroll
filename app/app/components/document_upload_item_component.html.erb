@@ -1,0 +1,24 @@
+<%= tag.li(class: "document-uploads__item", **@html_attributes) do %>
+  <div class="document-uploads__file">
+    <% if @pdf %>
+      <%= image_tag helpers.pdf_asset_data_uri("@uswds/uswds/dist/img/usa-icons/file_present.svg"), class: "usa-icon document-uploads__icon text-middle", alt: "" %>
+    <% else %>
+      <svg class="usa-icon document-uploads__icon" aria-hidden="true" focusable="false" role="img">
+        <use href="<%= helpers.uswds_sprite_icon_href("file_present") %>"></use>
+      </svg>
+    <% end %>
+    <span class="<%= class_names("document-uploads__filename", "text-middle": @pdf) %>">
+      <%= @filename %>
+    </span>
+  </div>
+
+  <% if @remove_path.present? %>
+    <%= link_to t("activities.document_uploads.remove_file"),
+          @remove_path,
+          class: "usa-link document-uploads__remove-link",
+          aria: { label: "#{t('activities.document_uploads.remove_file')} #{@filename}" },
+          data: { turbo_method: :delete } %>
+  <% else %>
+    <%= content %>
+  <% end %>
+<% end %>

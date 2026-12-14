@@ -44,7 +44,7 @@
     <%= client_information %>
   <% end %>
 
-  <% @cbv_flow.cbv_applicant.applicant_attributes.each do |item| %>
+  <% ClientAgency::CaseworkerReportSpecificFieldDecider.client_provided_applicant_attributes(@cbv_flow).each do |item| %>
     <% if @cbv_flow.cbv_applicant[item].present? %>
       <% if item == :date_of_birth %>
         <%= table.with_row do |row| %>

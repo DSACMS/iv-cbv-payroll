@@ -73,17 +73,14 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     # Document upload
     verify_page(
       page,
-      title: I18n.t("activities.document_uploads.new.title", name: "University of Illinois"),
-      skip_axe_rules: %w[heading-order]
+      title: I18n.t("activities.document_uploads.new.title", name: "University of Illinois")
     )
-    click_button I18n.t("activities.document_uploads.new.continue")
-    expect(page).to have_text(I18n.t("activities.document_uploads.new.empty_confirmation.heading"))
-    click_button I18n.t("activities.document_uploads.new.empty_confirmation.go_back")
     attach_file I18n.t("activities.document_uploads.new.input_label"), upload_path, make_visible: true
     click_button I18n.t("activities.document_uploads.new.continue")
 
     # Review page
     verify_page(page, title: I18n.t("activities.education.review.title", school_name: "University of Illinois"))
+    expect(page).to have_text("document_upload.pdf")
     expect(page).to have_content "601 E John St, Champaign, IL"
     expect(page).to have_content "Dr. Smith"
     expect(page).to have_selector("tr", text: "#{I18n.t('activities.education.review.contact_title')} Academic advisor", normalize_ws: true)
@@ -108,16 +105,6 @@ RSpec.describe "e2e Education self-attestation review flow", :js, type: :feature
     visit activities_flow_summary_path
     verify_page(page, title: I18n.t("activities.summary.title"))
     expect(page).to have_selector("tr", text: "#{I18n.t("activities.summary.education.type")} #{I18n.t("activities.education.types.high_school_ged")}")
-    visit new_activities_flow_education_document_upload_path(education_id: education_activity)
-    verify_page(
-      page,
-      title: I18n.t("activities.document_uploads.new.title", name: "University of Illinois"),
-      skip_axe_rules: %w[heading-order]
-    )
-    expect(page).to have_content(I18n.t("activities.document_uploads.heading_previous", document_count: 1))
-    expect(page).to have_content("document_upload.pdf")
-    click_link I18n.t("activities.document_uploads.remove_file")
-    expect(page).not_to have_content("document_upload.pdf")
 
     # --- Step 3: Edit from the hub card → review (no back button) → edit school info → review ---
     visit activities_flow_root_path

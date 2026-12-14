@@ -1,0 +1,7 @@
+<%= render(ContactInfoReviewTableComponent.new(field_header: t("activities.employment.review.unpaid_or_in_kind.work_information"), value_header: t("shared.table_headers.your_details"), rows: [
+  { label: t("activities.employment.review.unpaid_or_in_kind.who_you_worked_for"), value: employment_activity.employer_name },
+  { label: t("activities.employment.review.address"), value: employment_activity.formatted_address },
+  { label: t("activities.employment.review.unpaid_or_in_kind.work_contact_name"), value: employment_activity.contact_name },
+  { label: t("activities.employment.review.unpaid_or_in_kind.work_contact_email"), value: employment_activity.contact_email },
+  { label: t("activities.employment.review.unpaid_or_in_kind.work_contact_phone"), value: employment_activity.contact_phone_number }
+])) %>

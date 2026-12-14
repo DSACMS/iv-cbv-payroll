@@ -14,6 +14,7 @@
   <strong><%= t("activities.education.add_your_education.show.reporting_period_label") %></strong>
   <%= @flow.reporting_window_display %>
 </p>
+<%= render "activities/months_required", flow: @flow %>
 <p><%= t(".multiple_terms_description") %></p>
 
 <%= uswds_form_with(model: @education_activity,

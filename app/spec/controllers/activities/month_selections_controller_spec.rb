@@ -3,6 +3,8 @@ require "rails_helper"
 RSpec.describe Activities::MonthSelectionsController, type: :controller do
   include_context "activity_hub"
 
+  render_views
+
   let(:activity_flow) do
     create(:activity_flow,
       activity_flow_invitation: create(:activity_flow_invitation),
@@ -22,6 +24,41 @@ RSpec.describe Activities::MonthSelectionsController, type: :controller do
     session[:flow_type] = :activity
     create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: first_month, hours: 15)
     create(:volunteering_activity_month, volunteering_activity: volunteering_activity, month: last_month, hours: 20)
+  end
+
+  describe "GET #edit" do
+    let(:months_required_text) do
+      "#{I18n.t("activities.hub.months_required_label")} #{I18n.t("activities.hub.months_required_any", count: activity_flow.required_month_count)}"
+    end
+
+    context "with a community service activity" do
+      before { get :edit, params: { community_service_id: volunteering_activity.id } }
+
+      it "shows how many months can be chosen from the reporting period" do
+        expect(Capybara.string(response.body)).to have_selector("p", text: months_required_text, exact_text: true, normalize_ws: true)
+      end
+
+      context "with an invitation for the last complete month" do
+        let(:activity_flow) do
+          create(:activity_flow, activity_flow_invitation: create(:activity_flow_invitation, verification_range: "last_complete_month"))
+        end
+
+        it "hides the months required" do
+          expect(response).to have_http_status(:ok)
+          expect(Capybara.string(response.body)).to have_no_text(I18n.t("activities.hub.months_required_label"))
+        end
+      end
+    end
+
+    context "with a work program activity" do
+      let(:work_program_activity) { create(:work_program_activity, activity_flow: activity_flow, selected_months: []) }
+
+      before { get :edit, params: { work_program_id: work_program_activity.id } }
+
+      it "shows how many months can be chosen from the reporting period" do
+        expect(Capybara.string(response.body)).to have_selector("p", text: months_required_text, exact_text: true, normalize_ws: true)
+      end
+    end
   end
 
   it "keeps hours only for months that are still selected" do

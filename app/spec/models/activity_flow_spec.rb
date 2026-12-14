@@ -220,8 +220,8 @@ RSpec.describe ActivityFlow, type: :model do
   describe "#months_required_display" do
     let(:flow) { build_stubbed(:activity_flow, reporting_window_months: 2) }
 
-    it "shows the required month count for an application" do
-      expect(flow.months_required_display).to eq(flow.required_month_count.to_s)
+    it "shows how many months can be chosen from the reporting period for an application" do
+      expect(flow.months_required_display).to eq("any 2 months in the reporting period")
     end
 
     context "with a renewal" do
@@ -384,7 +384,7 @@ RSpec.describe ActivityFlow, type: :model do
 
   describe "#after_payroll_sync_succeeded" do
     let(:flow) { create(:activity_flow, reporting_window_months: 1) }
-    let(:payroll_account) { create(:payroll_account, :pinwheel_fully_synced, flow: flow, aggregator_account_id: "acct-1") }
+    let(:payroll_account) { create(:payroll_account, flow: flow, aggregator_account_id: "acct-1") }
     let(:report) { instance_double(Aggregators::AggregatorReports::AggregatorReport) }
 
     before do
@@ -474,21 +474,13 @@ RSpec.describe ActivityFlow, type: :model do
 
       expect(payroll_account.aggregator_account_id).to eq("acct-1")
       expect(summary).to have_key("acct-1")
-      expect(summary["acct-1"]).to have_key(month_string)
-      expect(summary["acct-1"][month_string]).to include(
+      expect(summary["acct-1"]).to have_key("emp-1")
+      expect(summary["acct-1"]["emp-1"]).to have_key(month_string)
+      expect(summary["acct-1"]["emp-1"][month_string]).to include(
         total_w2_hours: 40.0,
         accrued_gross_earnings: 1000_00,
         paychecks_count: 1
       )
-    end
-
-    it "persists summaries to the database" do
-      expect {
-        flow.monthly_summaries_by_account_employer_with_fallback
-      }.to change { flow.activity_flow_monthly_summaries.count }.by(1)
-
-      persisted = flow.activity_flow_monthly_summaries.first
-      expect(persisted.employment_id).to eq("emp-1")
     end
   end
 

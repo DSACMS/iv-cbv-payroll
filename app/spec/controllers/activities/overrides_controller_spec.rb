@@ -29,6 +29,25 @@ RSpec.describe Activities::OverridesController do
     expect(response).to redirect_to(activities_flow_start_path(token: token))
   end
 
+  describe "override page tracking" do
+    let(:incoming) { create(:activity_flow_invitation, client_agency_id: "la_ldh") }
+    let(:tracked_flow) { active }
+    let(:perform_tracked_action) { get :show, params: { token: token } }
+
+    it_behaves_like "tracks an event", TrackEvent::ActivityReportOverrideViewed
+
+    it "skips tracking when the browser only requests headers" do
+      expect(EventTrackingJob).not_to receive(:perform_later).with(TrackEvent::ActivityReportOverrideViewed, anything, anything)
+      head :show, params: { token: token }
+    end
+
+    it "skips tracking when the user is redirected to the invitation start page" do
+      session.delete(:flow_id)
+      expect(EventTrackingJob).not_to receive(:perform_later).with(TrackEvent::ActivityReportOverrideViewed, anything, anything)
+      get :show, params: { token: token }
+    end
+  end
+
   context "when the incoming invitation names a different member" do
     let(:incoming) { create(:activity_flow_invitation, cbv_applicant: create(:cbv_applicant, first_name: "Alex", last_name: "Rivera")) }
 
