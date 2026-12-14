@@ -31,10 +31,60 @@ FROM registry.docker.com/library/ruby:$RUBY_VERSION AS base
 #     && \
 #     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Auto-fix: OS package vulnerabilities detected by Trivy and Grype (managed automatically).
+# Auto-fix: OS package vulnerabilities detected by Trivy and Grype (managed automatically)
 # hadolint ignore=DL3008
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
+      imagemagick \
+      imagemagick-7-common \
+      imagemagick-7.q16 \
+      krb5-multidev \
+      libc-bin \
+      libc-dev-bin \
+      libc6 \
+      libc6-dev \
+      libde265-0 \
+      libfreetype-dev \
+      libfreetype6 \
+      libgpgme11t64 \
+      libgssapi-krb5-2 \
+      libgssrpc4t64 \
+      libk5crypto3 \
+      libkadm5clnt-mit12 \
+      libkadm5srv-mit12 \
+      libkdb5-10t64 \
+      libkrb5-3 \
+      libkrb5-dev \
+      libkrb5support0 \
+      libmagickcore-7-arch-config \
+      libmagickcore-7-headers \
+      libmagickcore-7.q16-10 \
+      libmagickcore-7.q16-10-extra \
+      libmagickcore-7.q16-dev \
+      libmagickcore-dev \
+      libmagickwand-7-headers \
+      libmagickwand-7.q16-10 \
+      libmagickwand-7.q16-dev \
+      libmagickwand-dev \
+      libmariadb-dev \
+      libmariadb-dev-compat \
+      libmariadb3 \
+      libnghttp2-14 \
+      libnghttp2-dev \
+      libopenexr-3-1-30 \
+      libopenexr-dev \
+      libssl-dev \
+      libssl3t64 \
+      libunbound8 \
+      libzstd-dev \
+      libzstd1 \
+      linux-libc-dev \
+      login.defs \
+      mariadb-common \
+      openssl \
+      openssl-provider-legacy \
+      passwd \
+      patch \
       zlib1g \
       zlib1g-dev \
     && \
