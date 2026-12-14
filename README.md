@@ -1,3 +1,6 @@
+> [!NOTE]
+> This repository has moved! Development continues at https://github.com/CMS-Enterprise/emmy-app.
+
 # Eligibility Made Easy (Emmy)
 
 ## About the Project
