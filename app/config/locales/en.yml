@@ -1712,15 +1712,15 @@ en:
       research: Example Department of Health
       sandbox: Test Agency
     agency_portal_name:
-      default: Your State Portal
       accenture: Test Agency Portal
+      default: Your State Portal
       la_ldh: Louisiana Medicaid Portal
       nh_dhhs: NH DHHS Portal
       research: Example Department of Health Portal
       sandbox: Test Agency Portal
     agency_portal_url:
-      default: "#"
       accenture: https://www.example.com/contact
+      default: "#"
       la_ldh: http://mymedicaid.la.gov
       nh_dhhs: https://www.dhhs.nh.gov/
       research: https://www.example.com/contact
