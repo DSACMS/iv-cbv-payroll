@@ -10,10 +10,18 @@ RSpec.describe Activities::StaleTabsController, type: :controller do
       get :show
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to have_content(I18n.t("activities.stale_tabs.show.title"))
+      expect(response.body).to have_content(I18n.t("activities.stale_tabs.show.heading"))
     end
 
-    it_behaves_like "tracks an event", TrackEvent::ApplicantAccessedStaleTabPage
+    it "tracks ApplicantAccessedStaleTabPage" do
+      expect(EventTrackingJob).to receive(:perform_later).with(
+        TrackEvent::ApplicantAccessedStaleTabPage,
+        anything,
+        hash_including(client_agency_id: "sandbox")
+      )
+
+      get :show, params: { client_agency_id: "sandbox" }
+    end
   end
 
   context "when the activity hub is disabled" do
